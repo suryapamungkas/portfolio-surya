@@ -74,6 +74,7 @@ export function renderOgCard({ eyebrow, title, subtitle, coverSrc }: OgCardOptio
         </div>
 
         {coverSrc ? (
+          // eslint-disable-next-line @next/next/no-img-element -- Satori ImageResponse requires native <img> elements
           <img
             src={coverSrc}
             alt=""

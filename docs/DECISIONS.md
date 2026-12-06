@@ -42,6 +42,10 @@
    - Active socials: GitHub and LinkedIn from the owner's published profiles. X handle omitted (none exists; `twitter:site` omitted accordingly). Instagram excluded pending owner confirmation.
    - No web app `manifest.ts` shipped because there is no offline PWA story for the portfolio itself; unused mobile-web-app meta tags removed (`S8`).
 
+10. **No-JS Static HTML Visibility vs. `loading.tsx` / `useSearchParams()` (`M12`, `S1`):**
+    - In Next.js 16 App Router, placing `loading.tsx` around statically generated pages or calling `useSearchParams()` inside `<Suspense>` emits a streaming `<template id="B:0">` skeleton inside `<main>` and places the real page markup inside `<div hidden id="S:0">`, relying on inline JS `$RC("B:0","S:0")` to reveal it. With JavaScript disabled (`M12`), `<main>` would remain stuck on the loading skeleton.
+    - Removed route-group `loading.tsx` (all pages are static SSG with zero request-time server fetches, while `Skeleton.tsx` remains used for client-lazy widgets) and replaced `useSearchParams()` in `WorkDirectory` and `ContactForm` with `useUrlSearchString()` (`useSyncExternalStore` over `window.location.search`). Every page now renders complete, visible `<main>` HTML directly in initial SSR output even with JavaScript disabled.
+
 ---
 
 ## 2. External `[VERIFY]` Confirmations

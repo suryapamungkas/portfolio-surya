@@ -9,7 +9,7 @@
 | Phase | Date | Status | Summary |
 |---|---|---|---|
 | Phase 0 — Setup & Planning | 2026-12-06 | Passed | `pnpm lint`, `pnpm typecheck`, `pnpm check:content`, `pnpm check:copy`, `pnpm check:freshness`, `pnpm build` passed; Playwright Chromium installed. |
-| Phase 1 — Static Foundation | Pending | Pending | |
+| Phase 1 — Static Foundation | 2026-12-06 | Passed | 43/43 static/SSG routes built; Playwright `no-js` passed across all 6 core routes (`main h1` visible, 12 single-DOM project items, visible contact form); `curl.exe` verified name/role/projects present, zero `@` email strings, 200 OK on OG/sitemap/robots. |
 | Phase 2 — Motion Engine | Pending | Pending | |
 | Phase 3 — Signature Interactions | Pending | Pending | |
 | Phase 4 — Content, Lab & Visuals | Pending | Pending | |
