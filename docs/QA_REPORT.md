@@ -11,7 +11,7 @@
 | Phase 0 — Setup & Planning | 2026-12-06 | Passed | `pnpm lint`, `pnpm typecheck`, `pnpm check:content`, `pnpm check:copy`, `pnpm check:freshness`, `pnpm build` passed; Playwright Chromium installed. |
 | Phase 1 — Static Foundation | 2026-12-06 | Passed | 43/43 static/SSG routes built; Playwright `no-js` passed across all 6 core routes (`main h1` visible, 12 single-DOM project items, visible contact form); `curl.exe` verified name/role/projects present, zero `@` email strings, 200 OK on OG/sitemap/robots. |
 | Phase 2 — Motion Engine | 2026-12-06 | Passed | 11/11 Playwright motion & foundation tests green (`unexpected: 0`) across `chromium`, `reduced-motion`, `no-js`, `mobile`; 20x rapid-click + back/forward + `h1` focus verified; `?boot=force` preloader verified <= 2.6 s; 30-navigation CDP heap `before=4.64 MB, after=6.40 MB, delta=+1.76 MB`. |
-| Phase 3 — Signature Interactions | Pending | Pending | |
+| Phase 3 — Signature Interactions | 2026-12-06 | Passed | Implemented WebGL2 `SignalField` (single-triangle GLSL + adaptive scale + CSS fallback + 404 lost mode), `ScrollThread` (`DrawSVGPlugin` + `ScrollTrigger`), `ProjectPreview` + GSAP `Flip` filter reflow, `Cursor`, `MagneticButton`, `TextRoll`, `Marquee` (with WCAG 2.2.2 Pause/Play), `LocalTime` Time Bridge, and native `<dialog>` `CommandPalette`. `pnpm lint`, `pnpm typecheck`, `pnpm test`, and `pnpm build` (43/43 static/SSG) passed. |
 | Phase 4 — Content, Lab & Visuals | Pending | Pending | |
 | Phase 5 — Hardening & QA | Pending | Pending | |
 | Phase 6 — Launch & After | `BLOCKED(owner)` | Blocked | Custom domain, production Resend/KV credentials, Search Console submission. |

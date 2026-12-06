@@ -1,11 +1,12 @@
 import { getBuildMeta, siteConfig } from '@/content/site.config';
-import { TransitionLink } from '@/components/motion/TransitionLink';
+import { MagneticButton } from '@/components/motion/MagneticButton';
 import { CopyEmailButton } from './CopyEmailButton';
+import { LocalTime } from './LocalTime';
 import { ReduceMotionButton } from './ReduceMotionButton';
 import { Icon } from '@/components/ui/Icon';
 
 /**
- * Global footer with CTA, email copy island, build-derived metadata, and social links.
+ * Global footer with CTA, email copy island, Time Bridge island, build-derived metadata, and social links.
  */
 export function Footer() {
   const { year, updated } = getBuildMeta();
@@ -22,14 +23,10 @@ export function Footer() {
               Have a product or AI system to <em className="italic text-accent">build</em>?
             </h2>
             <div className="flex flex-wrap items-center gap-4 pt-2">
-              <TransitionLink
-                href="/contact"
-                transitionLabel="Contact"
-                className="inline-flex min-h-11 items-center gap-2.5 rounded-full bg-accent px-6 py-3 font-mono text-sm font-medium text-accent-ink transition-transform hover:scale-[1.02]"
-              >
+              <MagneticButton href="/contact" transitionLabel="Contact" variant="primary">
                 <span>Start a conversation</span>
                 <Icon name="arrow-right" size={16} />
-              </TransitionLink>
+              </MagneticButton>
               <CopyEmailButton />
               {siteConfig.hasResumePdf ? (
                 <a
@@ -46,11 +43,9 @@ export function Footer() {
           <div className="space-y-6 lg:col-span-5">
             <div className="rounded-[var(--r-md)] border border-line bg-bg/70 p-5">
               <p className="font-mono text-xs tracking-[0.04em] text-text-dim uppercase">
-                Local time — {siteConfig.timezone}
+                Local time &mdash; {siteConfig.timezone}
               </p>
-              <p className="mt-2 min-h-6 font-mono text-sm text-text" data-time-bridge-slot>
-                Surabaya, Indonesia (WIB / UTC+7)
-              </p>
+              <LocalTime timeZone={siteConfig.timezone} />
             </div>
 
             <div className="flex flex-wrap items-center gap-4">

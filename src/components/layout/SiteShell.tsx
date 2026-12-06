@@ -1,6 +1,7 @@
 'use client';
 
-import { useCallback, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import dynamic from 'next/dynamic';
 import { siteConfig } from '@/content/site.config';
 import { MotionProvider } from '@/components/motion/MotionProvider';
 import { SmoothScroll } from '@/components/motion/SmoothScroll';
@@ -9,20 +10,90 @@ import { Preloader } from '@/components/motion/Preloader';
 import { SkipLink } from '@/components/layout/SkipLink';
 import { Header } from '@/components/layout/Header';
 import { MenuOverlay } from '@/components/layout/MenuOverlay';
+import { ErrorBoundary } from '@/components/ui/ErrorBoundary';
+
+const DynamicCursor = dynamic(
+  () => import('@/components/motion/Cursor').then((mod) => mod.Cursor),
+  { ssr: false },
+);
+
+const DynamicCommandPalette = dynamic(
+  () => import('@/components/cmdk/CommandPalette').then((mod) => mod.CommandPalette),
+  { ssr: false },
+);
 
 interface SiteShellProps {
   children: ReactNode;
   footer: ReactNode;
 }
 
+function isEditableElement(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement)) return false;
+  if (target.isContentEditable) return true;
+  const tag = target.tagName;
+  return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+}
+
 /**
- * Composes global motion providers, preloader, sticky header, mobile menu dialog, and server footer.
+ * Composes global motion providers, preloader, sticky header, mobile menu dialog,
+ * lazy custom cursor, lazy command palette, and server footer.
  */
 export function SiteShell({ children, footer }: SiteShellProps) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [paletteMounted, setPaletteMounted] = useState(false);
+  const [paletteOpen, setPaletteOpen] = useState(false);
+  const paletteTriggerRef = useRef<HTMLElement | null>(null);
 
   const handleOpenMenu = useCallback(() => setMenuOpen(true), []);
   const handleCloseMenu = useCallback(() => setMenuOpen(false), []);
+
+  const handleOpenPalette = useCallback(() => {
+    if (typeof document !== 'undefined' && document.activeElement instanceof HTMLElement) {
+      paletteTriggerRef.current = document.activeElement;
+    }
+    setPaletteMounted(true);
+    setPaletteOpen(true);
+  }, []);
+
+  const handleClosePalette = useCallback((didNavigate?: boolean) => {
+    setPaletteOpen(false);
+    if (!didNavigate) {
+      const trigger = paletteTriggerRef.current;
+      requestAnimationFrame(() => {
+        trigger?.focus();
+      });
+    }
+  }, []);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        if (paletteOpen) {
+          handleClosePalette(false);
+        } else {
+          handleOpenPalette();
+        }
+        return;
+      }
+
+      if (
+        e.key === '/' &&
+        !e.metaKey &&
+        !e.ctrlKey &&
+        !e.altKey &&
+        !paletteOpen &&
+        !menuOpen &&
+        !isEditableElement(e.target)
+      ) {
+        e.preventDefault();
+        handleOpenPalette();
+      }
+    };
+
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [handleClosePalette, handleOpenPalette, menuOpen, paletteOpen]);
 
   return (
     <MotionProvider>
@@ -30,12 +101,26 @@ export function SiteShell({ children, footer }: SiteShellProps) {
         <TransitionProvider>
           <Preloader greetings={siteConfig.greetings} />
           <SkipLink />
-          <Header onOpenMenu={handleOpenMenu} menuOpen={menuOpen} />
+          <Header
+            onOpenMenu={handleOpenMenu}
+            onOpenPalette={handleOpenPalette}
+            menuOpen={menuOpen}
+          />
           <MenuOverlay open={menuOpen} onClose={handleCloseMenu} />
           <main id="main" tabIndex={-1} className="relative flex-1 outline-none">
             {children}
           </main>
           {footer}
+
+          <ErrorBoundary fallback={null}>
+            <DynamicCursor />
+          </ErrorBoundary>
+
+          {paletteMounted ? (
+            <ErrorBoundary fallback={null}>
+              <DynamicCommandPalette open={paletteOpen} onClose={handleClosePalette} />
+            </ErrorBoundary>
+          ) : null}
         </TransitionProvider>
       </SmoothScroll>
     </MotionProvider>

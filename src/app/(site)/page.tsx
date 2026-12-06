@@ -5,10 +5,27 @@ import { labItems } from '@/content/lab';
 import { getCoverAvailability } from '@/lib/work/cover-status';
 import { ProjectList } from '@/components/work/ProjectList';
 import { TransitionLink } from '@/components/motion/TransitionLink';
+import { MagneticButton } from '@/components/motion/MagneticButton';
+import { Marquee } from '@/components/motion/Marquee';
 import { Reveal } from '@/components/motion/Reveal';
+import { ScrollThreadLazy } from '@/components/motion/ScrollThreadLazy';
+import { SignalFieldLazy } from '@/components/webgl/SignalFieldLazy';
 import { Tag } from '@/components/ui/Tag';
 import { Icon } from '@/components/ui/Icon';
 import { CopyEmailButton } from '@/components/layout/CopyEmailButton';
+
+const STACK_TICKER_ITEMS = [
+  'Next.js 16 App Router',
+  'TypeScript Strict',
+  'FastAPI & Python',
+  'LangGraph & Hybrid RAG',
+  'pgvector & BM25',
+  'Laravel & MySQL',
+  'Go Concurrent CLI',
+  'LiteRT On-Device ML',
+  'WebGL2 Shaders',
+  'Prometheus & MLflow',
+] as const;
 
 const CAPABILITIES = [
   {
@@ -50,9 +67,15 @@ export default function HomePage() {
 
   return (
     <div className="relative">
+      <ScrollThreadLazy />
+
       {/* 1. Hero */}
-      <section data-section="hero" className="signal-grid-bg relative border-b border-line">
-        <div className="mx-auto flex min-h-[calc(88svh-4.5rem)] max-w-[var(--container)] flex-col justify-between px-[var(--gutter)] py-14 sm:py-20">
+      <section
+        data-section="hero"
+        className="signal-grid-bg relative overflow-hidden border-b border-line"
+      >
+        <SignalFieldLazy />
+        <div className="relative z-10 mx-auto flex min-h-[calc(88svh-4.5rem)] max-w-[var(--container)] flex-col justify-between px-[var(--gutter)] py-14 sm:py-20">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <p className="font-mono text-[var(--fs-mono)] tracking-[0.04em] text-text-dim uppercase">
               {siteConfig.name} &mdash; {siteConfig.role}
@@ -79,21 +102,13 @@ export default function HomePage() {
               </p>
             </Reveal>
             <div className="mt-10 flex flex-wrap items-center gap-4">
-              <TransitionLink
-                href="/work"
-                transitionLabel="Work"
-                className="inline-flex min-h-12 items-center gap-2.5 rounded-full bg-accent px-6 py-3 font-mono text-sm font-medium text-accent-ink transition-transform hover:scale-[1.02]"
-              >
+              <MagneticButton href="/work" transitionLabel="Work" variant="primary">
                 <span>See selected work</span>
                 <Icon name="arrow-right" size={16} />
-              </TransitionLink>
-              <TransitionLink
-                href="/contact"
-                transitionLabel="Contact"
-                className="inline-flex min-h-12 items-center gap-2.5 rounded-full border border-line bg-surface-1 px-6 py-3 font-mono text-sm text-text transition-colors hover:border-accent/60 hover:text-accent"
-              >
+              </MagneticButton>
+              <MagneticButton href="/contact" transitionLabel="Contact" variant="secondary">
                 <span>Get in touch</span>
-              </TransitionLink>
+              </MagneticButton>
             </div>
           </div>
 
@@ -103,6 +118,8 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+
+      <Marquee items={STACK_TICKER_ITEMS} />
 
       {/* 2. Intro statement */}
       <section data-section="intro" className="border-b border-line py-[var(--section-y)]">
@@ -331,14 +348,10 @@ export default function HomePage() {
             Let&apos;s build something clear and <em className="italic text-accent">reliable</em>.
           </h2>
           <div className="flex flex-wrap items-center gap-4 pt-2">
-            <TransitionLink
-              href="/contact"
-              transitionLabel="Contact"
-              className="inline-flex min-h-12 items-center gap-2 rounded-full bg-accent px-6 py-3 font-mono text-sm font-medium text-accent-ink"
-            >
+            <MagneticButton href="/contact" transitionLabel="Contact" variant="primary">
               <span>Go to contact form</span>
               <Icon name="arrow-right" size={16} />
-            </TransitionLink>
+            </MagneticButton>
             <CopyEmailButton />
           </div>
         </div>

@@ -259,7 +259,7 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
         },
       });
     },
-    [clearFailsafe, focusAndAnnounceDestination, pathname, reduced, router, runReveal, tier],
+    [clearFailsafe, pathname, reduced, router, runReveal, tier],
   );
 
   const value = useMemo<TransitionContextValue>(

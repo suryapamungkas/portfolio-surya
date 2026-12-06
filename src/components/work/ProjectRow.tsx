@@ -11,7 +11,7 @@ interface ProjectRowProps {
   displayIndex: number;
   hidden?: boolean;
   hasRealCover?: boolean;
-  onInspect?: (project: Project, anchorEl: HTMLElement | null) => void;
+  onInspect?: (project: Project, anchorEl: HTMLElement | null, source: 'pointer' | 'focus') => void;
   onLeave?: () => void;
 }
 
@@ -38,9 +38,10 @@ export function ProjectRow({
       <TransitionLink
         href={`/work/${project.slug}`}
         transitionLabel={`Case ${String(project.order).padStart(2, '0')}`}
-        onMouseEnter={(e) => onInspect?.(project, e.currentTarget)}
+        data-cursor="project"
+        onMouseEnter={(e) => onInspect?.(project, e.currentTarget, 'pointer')}
         onMouseLeave={() => onLeave?.()}
-        onFocus={(e) => onInspect?.(project, e.currentTarget)}
+        onFocus={(e) => onInspect?.(project, e.currentTarget, 'focus')}
         onBlur={() => onLeave?.()}
         className="group grid grid-cols-1 gap-4 py-6 transition-colors hover:bg-surface-1/70 focus-visible:bg-surface-1/70 md:grid-cols-12 md:items-center md:px-4"
       >

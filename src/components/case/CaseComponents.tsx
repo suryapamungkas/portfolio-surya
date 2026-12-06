@@ -6,6 +6,8 @@ import { TransitionLink } from '@/components/motion/TransitionLink';
 import { Reveal } from '@/components/motion/Reveal';
 import { Tag } from '@/components/ui/Tag';
 import { Icon } from '@/components/ui/Icon';
+import { CaseMediaParallax } from './CaseMediaParallax';
+import { MetricCounter } from './MetricCounter';
 
 export function CaseHero({ project }: { project: Project }) {
   return (
@@ -141,7 +143,7 @@ export function CaseMedia({
   return (
     <Reveal variant="mask">
       <figure className="overflow-hidden rounded-[var(--r-md)] border border-line bg-surface-1">
-        <div className="relative aspect-[16/10] w-full">
+        <CaseMediaParallax>
           <Image
             src={media.src}
             alt={media.alt}
@@ -154,7 +156,7 @@ export function CaseMedia({
             sizes="(max-width: 768px) 94vw, (max-width: 1440px) 88vw, 1440px"
             className="h-full w-full object-cover"
           />
-        </div>
+        </CaseMediaParallax>
       </figure>
     </Reveal>
   );
@@ -200,7 +202,9 @@ export function CaseMetrics({ metrics }: { metrics: NonNullable<Project['metrics
             className="rounded-[var(--r-md)] border border-line bg-surface-1 p-6"
           >
             <p className="font-mono text-xs text-text-dim uppercase">{metric.label}</p>
-            <p className="mt-3 font-display text-3xl text-text tabular-nums">{metric.value}</p>
+            <p className="mt-3 font-display text-3xl text-text tabular-nums">
+              <MetricCounter value={metric.value} />
+            </p>
             <p className="mt-4 font-mono text-xs text-text-dim">
               Source:{' '}
               <a
@@ -226,8 +230,13 @@ export function NextProject({ project }: { project: Project }) {
       <TransitionLink
         href={`/work/${project.slug}`}
         transitionLabel={`Case ${String(project.order).padStart(2, '0')}`}
-        className="group mt-4 flex flex-wrap items-center justify-between gap-4 rounded-[var(--r-md)] border border-line bg-surface-1 p-8 transition-colors hover:border-accent/60"
+        data-cursor="project"
+        className="group relative mt-4 flex flex-wrap items-center justify-between gap-4 overflow-hidden rounded-[var(--r-md)] border border-line bg-surface-1 p-8 transition-[border-color,transform] duration-500 ease-[var(--ease-out-expo)] hover:scale-[1.01] hover:border-accent/60"
       >
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-0.5 origin-left scale-x-0 bg-accent transition-transform duration-500 ease-[var(--ease-out-expo)] group-hover:scale-x-100"
+        />
         <div>
           <h2 className="font-display text-[var(--fs-h2)] leading-none text-text transition-colors group-hover:text-accent">
             {project.title}
@@ -237,7 +246,7 @@ export function NextProject({ project }: { project: Project }) {
         <Icon
           name="arrow-right"
           size={28}
-          className="text-text-dim transition-transform group-hover:translate-x-1 group-hover:text-accent"
+          className="text-text-dim transition-transform duration-300 ease-[var(--ease-out-expo)] group-hover:translate-x-1.5 group-hover:text-accent"
         />
       </TransitionLink>
     </section>
