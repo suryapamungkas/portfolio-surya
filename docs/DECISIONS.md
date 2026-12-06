@@ -46,6 +46,11 @@
     - In Next.js 16 App Router, placing `loading.tsx` around statically generated pages or calling `useSearchParams()` inside `<Suspense>` emits a streaming `<template id="B:0">` skeleton inside `<main>` and places the real page markup inside `<div hidden id="S:0">`, relying on inline JS `$RC("B:0","S:0")` to reveal it. With JavaScript disabled (`M12`), `<main>` would remain stuck on the loading skeleton.
     - Removed route-group `loading.tsx` (all pages are static SSG with zero request-time server fetches, while `Skeleton.tsx` remains used for client-lazy widgets) and replaced `useSearchParams()` in `WorkDirectory` and `ContactForm` with `useUrlSearchString()` (`useSyncExternalStore` over `window.location.search`). Every page now renders complete, visible `<main>` HTML directly in initial SSR output even with JavaScript disabled.
 
+11. **Project Cover Visuals (`16:10` WebP, `blurDataURL`, and `ogDataURL`):**
+    - Generated 11 of 12 minimal abstract geometric "Quiet Signal" cover artworks (`#030303` charcoal canvas, fine `#ece9e2` dot grid and wireframes, single `#c8ff4a` chartreuse accent, zero text/UI) via the `image-generator` subagent, and rendered the 12th (`end-to-end-mlops-wine-quality`) deterministically from an identical Quiet Signal SVG composition after the image model returned `RESOURCE_EXHAUSTED (429)`.
+    - `scripts/optimize-images.mjs` crops and encodes all 12 covers to `1600×1000` (`16:10`) WebP under `115 KB` (satisfying both the `<= 120 KB` LCP asset budget and `<= 180 KB` cover budget in §9.1), and populates `src/content/media.generated.json` with `20×13` base64 `blurDataURL` placeholders and `320×200` `ogDataURL` thumbnails embedded into case-study `opengraph-image.tsx` cards.
+    - Lab L3 ("Ask the Portfolio" LLM endpoint) remains feature-flagged OFF per spec §6.6 until owner opt-in (`docs/OWNER_TODO.md` #16).
+
 ---
 
 ## 2. External `[VERIFY]` Confirmations

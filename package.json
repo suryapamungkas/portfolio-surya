@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "prebuild": "pnpm check:content && pnpm check:copy",
+    "prebuild": "pnpm check:content && pnpm check:copy && pnpm check:freshness && pnpm check:assets",
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",

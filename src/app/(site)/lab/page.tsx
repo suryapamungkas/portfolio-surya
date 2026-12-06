@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { labItems } from '@/content/lab';
 import { buildRouteMetadata } from '@/lib/seo/metadata';
-import { ErrorBoundary } from '@/components/ui/ErrorBoundary';
+import { LabShell } from '@/components/lab/LabShell';
 
 export const metadata: Metadata = buildRouteMetadata({
   title: 'Lab',
@@ -38,21 +38,11 @@ export default function LabPage() {
               <h2 className="font-display text-3xl text-text">{item.title}</h2>
               <p className="text-sm leading-relaxed text-text-dim">{item.summary}</p>
               <p className="font-mono text-xs text-text-dim">{item.demonstrates}</p>
+              <p className="font-mono text-[0.72rem] text-text-dim/90">{item.controlsHint}</p>
             </div>
 
             <div className="mt-6">
-              <ErrorBoundary
-                fallback={
-                  <div className="signal-grid-bg flex aspect-[16/10] items-center justify-center rounded-[var(--r-sm)] border border-line p-6 text-center font-mono text-xs text-text-dim">
-                    Interactive canvas could not initialize on this browser.
-                  </div>
-                }
-              >
-                <div className="signal-grid-bg flex aspect-[16/10] flex-col justify-between rounded-[var(--r-sm)] border border-line p-5">
-                  <span className="font-mono text-xs text-accent">READY FOR INTERACTION</span>
-                  <p className="font-mono text-xs text-text-dim">{item.controlsHint}</p>
-                </div>
-              </ErrorBoundary>
+              <LabShell experimentId={item.id} controlsHint={item.controlsHint} />
             </div>
           </section>
         ))}
