@@ -1,0 +1,10 @@
+.next/
+node_modules/
+playwright-report/
+test-results/
+.lighthouseci/
+pnpm-lock.yaml
+PORTFOLIO_AGENT_SPEC.md
+AGENTS.md
+docs/
+src/content/media.generated.json

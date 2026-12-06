@@ -1,0 +1,54 @@
+import type { Project } from '@/content/schemas';
+import { siteConfig } from '@/content/site.config';
+
+export function buildPersonJsonLd() {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Person',
+    name: siteConfig.name,
+    alternateName: [...siteConfig.nameVariants],
+    jobTitle: siteConfig.role,
+    description: siteConfig.description,
+    url: siteConfig.url,
+    sameAs: siteConfig.socials.map((s) => s.href),
+    knowsAbout: [
+      'Full-stack web development',
+      'Next.js',
+      'React',
+      'TypeScript',
+      'FastAPI',
+      'Laravel',
+      'Machine learning',
+      'Retrieval-Augmented Generation (RAG)',
+      'MLOps',
+    ],
+  };
+}
+
+export function buildWebSiteJsonLd() {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: `${siteConfig.name} — ${siteConfig.role}`,
+    url: siteConfig.url,
+    description: siteConfig.description,
+  };
+}
+
+export function buildProjectCreativeWorkJsonLd(project: Project) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'CreativeWork',
+    name: project.title,
+    description: project.summary,
+    dateCreated: String(project.year),
+    url: `${siteConfig.url}/work/${project.slug}`,
+    creator: {
+      '@type': 'Person',
+      name: siteConfig.name,
+      url: siteConfig.url,
+    },
+    keywords: [...project.services, ...project.stack],
+    ...(project.links.repo ? { codeRepository: project.links.repo } : {}),
+  };
+}

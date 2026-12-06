@@ -1,0 +1,72 @@
+:root {
+  color-scheme: dark;
+
+  /* Color — contrast verified >= 4.5:1 (text) / 3:1 (UI) */
+  --c-bg: #030303;
+  --c-surface-1: #0b0b0c;
+  --c-surface-2: #141415;
+  --c-line: rgb(236 233 226 / 0.12);
+  --c-text: #ece9e2;
+  --c-text-dim: #9a978f;
+  --c-accent: #c8ff4a; /* "signal" */
+  --c-accent-ink: #0a0f00; /* text on accent */
+  --c-danger: #ff6b5a;
+  --c-focus: #c8ff4a;
+
+  /* Type */
+  --font-display: var(--font-instrument-serif), 'Times New Roman', serif;
+  --font-sans: var(--font-geist-sans), system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+
+  --fs-display: clamp(3.25rem, 1.2rem + 9.5vw, 12rem);
+  --fs-h1: clamp(2.5rem, 1.4rem + 5vw, 6rem);
+  --fs-h2: clamp(2rem, 1.3rem + 3vw, 4rem);
+  --fs-h3: clamp(1.5rem, 1.2rem + 1.2vw, 2.25rem);
+  --fs-body: clamp(1rem, 0.95rem + 0.25vw, 1.125rem);
+  --fs-small: 0.875rem;
+  --fs-mono: 0.8125rem;
+  --lh-tight: 0.95;
+  --lh-snug: 1.15;
+  --lh-body: 1.6;
+
+  /* Space (4px base) */
+  --s-1: 0.25rem;
+  --s-2: 0.5rem;
+  --s-3: 0.75rem;
+  --s-4: 1rem;
+  --s-6: 1.5rem;
+  --s-8: 2rem;
+  --s-12: 3rem;
+  --s-16: 4rem;
+  --s-24: 6rem;
+  --s-32: 8rem;
+  --section-y: clamp(6rem, 4rem + 10vw, 12rem);
+  --gutter: clamp(1rem, 2vw, 2rem);
+  --container: 1600px;
+
+  /* Radius */
+  --r-sm: 6px;
+  --r-md: 12px;
+  --r-pill: 999px;
+
+  /* Z-index scale */
+  --z-base: 0;
+  --z-thread: 1;
+  --z-content: 10;
+  --z-header: 50;
+  --z-menu: 60;
+  --z-cursor: 70;
+  --z-palette: 80;
+  --z-transition: 90;
+  --z-preloader: 100;
+
+  /* Motion */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out-quart: cubic-bezier(0.76, 0, 0.24, 1);
+  --ease-out-quad: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  --dur-micro: 150ms;
+  --dur-fast: 240ms;
+  --dur-base: 480ms;
+  --dur-slow: 720ms;
+  --dur-page: 1000ms;
+}
