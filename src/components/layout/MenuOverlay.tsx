@@ -2,8 +2,9 @@
 
 import { useEffect, useRef } from 'react';
 import { usePathname } from 'next/navigation';
+import { gsap } from 'gsap';
+import { useGSAP } from '@gsap/react';
 import { siteConfig } from '@/content/site.config';
-import { ensureGsapRegistered, gsap, useGSAP } from '@/lib/motion/gsap';
 import { MOTION_DURATIONS, MOTION_EASES } from '@/lib/motion/eases';
 import { cn } from '@/lib/utils/cn';
 import { Icon } from '@/components/ui/Icon';
@@ -103,7 +104,6 @@ export function MenuOverlay({ open, onClose }: MenuOverlayProps) {
   useGSAP(
     () => {
       if (!open || !listRef.current) return;
-      ensureGsapRegistered();
 
       const items = listRef.current.querySelectorAll('[data-menu-item]');
       if (tier === 'C' || reduced) {
@@ -138,12 +138,12 @@ export function MenuOverlay({ open, onClose }: MenuOverlayProps) {
       className="m-0 h-dvh max-h-none w-dvw max-w-none flex-col justify-between border-0 bg-bg p-6 text-text backdrop:bg-black/80 open:flex sm:p-10"
     >
       <div className="flex items-center justify-between border-b border-line pb-4">
-        <h1
+        <p
           id="site-menu-title"
           className="font-mono text-xs tracking-[0.06em] text-accent uppercase"
         >
           Navigation
-        </h1>
+        </p>
         <button
           type="button"
           autoFocus

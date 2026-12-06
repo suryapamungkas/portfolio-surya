@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import { ensureGsapRegistered, gsap } from '@/lib/motion/gsap';
+import { gsap } from 'gsap';
 import { MOTION_DURATIONS, MOTION_EASES } from '@/lib/motion/eases';
 import { useMotion } from './MotionProvider';
 
@@ -44,7 +44,6 @@ export function Cursor() {
     if (tier !== 'A' || reduced) return;
     if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
 
-    ensureGsapRegistered();
     const root = rootRef.current;
     const ring = ringRef.current;
     const badge = badgeRef.current;

@@ -2,8 +2,9 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
+import type { gsap as GsapType } from 'gsap';
 import type { Project } from '@/content/schemas';
-import { ensureGsapRegistered, gsap } from '@/lib/motion/gsap';
+import { loadGsap } from '@/lib/motion/gsap';
 import { MOTION_DURATIONS, MOTION_EASES } from '@/lib/motion/eases';
 import { useMotion } from '@/components/motion/MotionProvider';
 
@@ -30,8 +31,9 @@ export function ProjectPreview({ active, coverAvailability }: ProjectPreviewProp
   const { tier, reduced } = useMotion();
   const cardRef = useRef<HTMLDivElement>(null);
   const mediaInnerRef = useRef<HTMLDivElement>(null);
-  const xToRef = useRef<gsap.QuickToFunc | null>(null);
-  const yToRef = useRef<gsap.QuickToFunc | null>(null);
+  const gsapRef = useRef<typeof GsapType | null>(null);
+  const xToRef = useRef<((value: number) => void) | null>(null);
+  const yToRef = useRef<((value: number) => void) | null>(null);
   const [lastProject, setLastProject] = useState<Project | null>(active?.project ?? null);
 
   if (active?.project && active.project !== lastProject) {
@@ -41,38 +43,50 @@ export function ProjectPreview({ active, coverAvailability }: ProjectPreviewProp
 
   useEffect(() => {
     if (tier !== 'A' || reduced) return;
-    ensureGsapRegistered();
     const card = cardRef.current;
     if (!card) return;
 
-    gsap.set(card, {
-      autoAlpha: 0,
-      clipPath: 'inset(0% 0% 100% 0%)',
+    let cancelled = false;
+    let removePointer: (() => void) | null = null;
+
+    void loadGsap().then((gsap) => {
+      if (cancelled || !cardRef.current) return;
+      gsapRef.current = gsap;
+
+      gsap.set(card, {
+        autoAlpha: 0,
+        clipPath: 'inset(0% 0% 100% 0%)',
+      });
+
+      xToRef.current = gsap.quickTo(card, 'x', { duration: 0.32, ease: 'power3.out' });
+      yToRef.current = gsap.quickTo(card, 'y', { duration: 0.32, ease: 'power3.out' });
+
+      const clampCoords = (rawX: number, rawY: number) => {
+        const maxX = Math.max(16, window.innerWidth - CARD_WIDTH - 20);
+        const maxY = Math.max(76, window.innerHeight - CARD_HEIGHT - 20);
+        return {
+          x: Math.max(16, Math.min(maxX, rawX)),
+          y: Math.max(76, Math.min(maxY, rawY)),
+        };
+      };
+
+      const onPointerMove = (e: PointerEvent) => {
+        if (e.pointerType === 'touch') return;
+        const { x, y } = clampCoords(e.clientX + 26, e.clientY - CARD_HEIGHT * 0.5);
+        xToRef.current?.(x);
+        yToRef.current?.(y);
+      };
+
+      window.addEventListener('pointermove', onPointerMove, { passive: true });
+      removePointer = () => {
+        window.removeEventListener('pointermove', onPointerMove);
+        gsap.killTweensOf(card);
+      };
     });
 
-    xToRef.current = gsap.quickTo(card, 'x', { duration: 0.32, ease: 'power3.out' });
-    yToRef.current = gsap.quickTo(card, 'y', { duration: 0.32, ease: 'power3.out' });
-
-    const clampCoords = (rawX: number, rawY: number) => {
-      const maxX = Math.max(16, window.innerWidth - CARD_WIDTH - 20);
-      const maxY = Math.max(76, window.innerHeight - CARD_HEIGHT - 20);
-      return {
-        x: Math.max(16, Math.min(maxX, rawX)),
-        y: Math.max(76, Math.min(maxY, rawY)),
-      };
-    };
-
-    const onPointerMove = (e: PointerEvent) => {
-      if (e.pointerType === 'touch') return;
-      const { x, y } = clampCoords(e.clientX + 26, e.clientY - CARD_HEIGHT * 0.5);
-      xToRef.current?.(x);
-      yToRef.current?.(y);
-    };
-
-    window.addEventListener('pointermove', onPointerMove, { passive: true });
     return () => {
-      window.removeEventListener('pointermove', onPointerMove);
-      gsap.killTweensOf(card);
+      cancelled = true;
+      removePointer?.();
     };
   }, [reduced, tier]);
 
@@ -82,76 +96,81 @@ export function ProjectPreview({ active, coverAvailability }: ProjectPreviewProp
     const mediaInner = mediaInnerRef.current;
     if (!card) return;
 
-    if (!active) {
-      gsap.to(card, {
-        autoAlpha: 0,
-        clipPath: 'inset(0% 0% 100% 0%)',
-        duration: MOTION_DURATIONS.fast,
-        ease: MOTION_EASES.outQuad,
-        overwrite: 'auto',
-      });
-      return;
-    }
-
-    // Position beside keyboard-focused row when triggered via focus
-    if (active.source === 'focus' && active.anchorEl) {
-      const rect = active.anchorEl.getBoundingClientRect();
-      const targetX = Math.max(
-        16,
-        Math.min(window.innerWidth - CARD_WIDTH - 24, rect.right - CARD_WIDTH - 24),
-      );
-      const targetY = Math.max(
-        80,
-        Math.min(
-          window.innerHeight - CARD_HEIGHT - 20,
-          rect.top + rect.height * 0.5 - CARD_HEIGHT * 0.5,
-        ),
-      );
-      xToRef.current?.(targetX);
-      yToRef.current?.(targetY);
-    }
-
-    const revealCard = () => {
-      gsap.to(card, {
-        autoAlpha: 1,
-        clipPath: 'inset(0% 0% 0% 0%)',
-        duration: MOTION_DURATIONS.base,
-        ease: MOTION_EASES.outExpo,
-        overwrite: 'auto',
-      });
-      if (mediaInner) {
-        gsap.fromTo(
-          mediaInner,
-          { scale: 1.08 },
-          {
-            scale: 1,
-            duration: MOTION_DURATIONS.slow,
-            ease: MOTION_EASES.outExpo,
-            overwrite: 'auto',
-          },
-        );
-      }
-    };
-
-    const hasCover = coverAvailability[active.project.slug] ?? false;
     let cancelled = false;
 
-    if (hasCover && typeof window !== 'undefined') {
-      const preloaderImg = new window.Image();
-      preloaderImg.src = active.project.media.cover.src;
-      if (typeof preloaderImg.decode === 'function') {
-        void preloaderImg
-          .decode()
-          .catch(() => {})
-          .finally(() => {
-            if (!cancelled) revealCard();
-          });
+    void loadGsap().then((gsap) => {
+      if (cancelled || !cardRef.current) return;
+
+      if (!active) {
+        gsap.to(card, {
+          autoAlpha: 0,
+          clipPath: 'inset(0% 0% 100% 0%)',
+          duration: MOTION_DURATIONS.fast,
+          ease: MOTION_EASES.outQuad,
+          overwrite: 'auto',
+        });
+        return;
+      }
+
+      if (active.source === 'focus' && active.anchorEl) {
+        const rect = active.anchorEl.getBoundingClientRect();
+        const targetX = Math.max(
+          16,
+          Math.min(window.innerWidth - CARD_WIDTH - 24, rect.right - CARD_WIDTH - 24),
+        );
+        const targetY = Math.max(
+          80,
+          Math.min(
+            window.innerHeight - CARD_HEIGHT - 20,
+            rect.top + rect.height * 0.5 - CARD_HEIGHT * 0.5,
+          ),
+        );
+        xToRef.current?.(targetX);
+        yToRef.current?.(targetY);
+      }
+
+      const revealCard = () => {
+        if (cancelled) return;
+        gsap.to(card, {
+          autoAlpha: 1,
+          clipPath: 'inset(0% 0% 0% 0%)',
+          duration: MOTION_DURATIONS.base,
+          ease: MOTION_EASES.outExpo,
+          overwrite: 'auto',
+        });
+        if (mediaInner) {
+          gsap.fromTo(
+            mediaInner,
+            { scale: 1.08 },
+            {
+              scale: 1,
+              duration: MOTION_DURATIONS.slow,
+              ease: MOTION_EASES.outExpo,
+              overwrite: 'auto',
+            },
+          );
+        }
+      };
+
+      const hasCover = coverAvailability[active.project.slug] ?? false;
+
+      if (hasCover && typeof window !== 'undefined') {
+        const preloaderImg = new window.Image();
+        preloaderImg.src = active.project.media.cover.src;
+        if (typeof preloaderImg.decode === 'function') {
+          void preloaderImg
+            .decode()
+            .catch(() => {})
+            .finally(() => {
+              if (!cancelled) revealCard();
+            });
+        } else {
+          revealCard();
+        }
       } else {
         revealCard();
       }
-    } else {
-      revealCard();
-    }
+    });
 
     return () => {
       cancelled = true;

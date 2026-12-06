@@ -1,8 +1,10 @@
 'use client';
 
-import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import type { Flip as FlipType } from 'gsap/Flip';
+import type { gsap as GsapType } from 'gsap';
 import type { Project } from '@/content/schemas';
-import { ensureGsapRegistered, Flip, gsap } from '@/lib/motion/gsap';
+import { loadFlip, loadGsap } from '@/lib/motion/gsap';
 import { MOTION_DURATIONS, MOTION_EASES } from '@/lib/motion/eases';
 import {
   buildFilterChips,
@@ -30,10 +32,18 @@ export function WorkDirectory({ projects, coverAvailability }: WorkDirectoryProp
   const { tier, reduced } = useMotion();
   const search = useUrlSearchString();
   const listRef = useRef<HTMLUListElement>(null);
-  const flipStateRef = useRef<Flip.FlipState | null>(null);
+  const flipModuleRef = useRef<{ gsap: typeof GsapType; Flip: typeof FlipType } | null>(null);
+  const flipStateRef = useRef<ReturnType<typeof FlipType.getState> | null>(null);
   const prevFilterRef = useRef<WorkFilterValue | null>(null);
 
   const [activePreview, setActivePreview] = useState<ProjectPreviewState | null>(null);
+
+  useEffect(() => {
+    if (tier !== 'A' || reduced) return;
+    void loadFlip().then((bundle) => {
+      flipModuleRef.current = bundle;
+    });
+  }, [reduced, tier]);
 
   const chips = useMemo(() => buildFilterChips(projects), [projects]);
   const activeFilter = useMemo(() => {
@@ -50,10 +60,9 @@ export function WorkDirectory({ projects, coverAvailability }: WorkDirectoryProp
     if (next === activeFilter) return;
     setActivePreview(null);
 
-    if (tier === 'A' && !reduced && listRef.current) {
-      ensureGsapRegistered();
+    if (tier === 'A' && !reduced && listRef.current && flipModuleRef.current) {
       const items = listRef.current.querySelectorAll<HTMLElement>('li[data-flip-id]');
-      flipStateRef.current = Flip.getState(items);
+      flipStateRef.current = flipModuleRef.current.Flip.getState(items);
     }
 
     replaceUrlQueryParam('type', next === 'all' ? null : next);
@@ -72,27 +81,30 @@ export function WorkDirectory({ projects, coverAvailability }: WorkDirectoryProp
       return;
     }
 
-    ensureGsapRegistered();
-
     if (tier === 'B') {
       flipStateRef.current = null;
-      gsap.fromTo(
-        listRef.current,
-        { opacity: 0.4 },
-        {
-          opacity: 1,
-          duration: MOTION_DURATIONS.fast,
-          ease: MOTION_EASES.outQuad,
-          clearProps: 'opacity',
-        },
-      );
+      const targetList = listRef.current;
+      void loadGsap().then((gsap) => {
+        gsap.fromTo(
+          targetList,
+          { opacity: 0.4 },
+          {
+            opacity: 1,
+            duration: MOTION_DURATIONS.fast,
+            ease: MOTION_EASES.outQuad,
+            clearProps: 'opacity',
+          },
+        );
+      });
       return;
     }
 
     const state = flipStateRef.current;
+    const bundle = flipModuleRef.current;
     flipStateRef.current = null;
 
-    if (state) {
+    if (state && bundle) {
+      const { gsap, Flip } = bundle;
       const targets = listRef.current.querySelectorAll<HTMLElement>('li[data-flip-id]');
       Flip.from(state, {
         targets,
@@ -127,7 +139,6 @@ export function WorkDirectory({ projects, coverAvailability }: WorkDirectoryProp
     setActivePreview(null);
   }, []);
 
-  // Compute sequential visible index for displayed rows while keeping single DOM tree
   let visibleCounter = 0;
 
   return (
@@ -150,6 +161,7 @@ export function WorkDirectory({ projects, coverAvailability }: WorkDirectoryProp
               displayIndex={rowIndex}
               hidden={!isVisible}
               hasRealCover={coverAvailability[project.slug] ?? false}
+              prioritizeMobileThumb={isVisible && rowIndex === 0}
               onInspect={handleInspect}
               onLeave={handleLeave}
             />

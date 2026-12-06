@@ -14,7 +14,7 @@ const DynamicDecisionBoundary = dynamic(
 
 const DynamicSignalTuner = dynamic(() => import('./SignalTuner').then((mod) => mod.SignalTuner), {
   ssr: false,
-  loading: () => <Skeleton aspect="16 / 10" lines={2} />,
+  loading: () => <Skeleton aspect="16 / 10" lines={4} />,
 });
 
 interface LabShellProps {

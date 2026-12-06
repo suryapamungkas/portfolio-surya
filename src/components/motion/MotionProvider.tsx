@@ -120,6 +120,7 @@ export function MotionProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (snapshot.tier !== 'A' || fpsDowngraded) return;
+    if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
     const stopProbe = startFpsProbe(() => {
       fpsDowngraded = true;
       emitChange();

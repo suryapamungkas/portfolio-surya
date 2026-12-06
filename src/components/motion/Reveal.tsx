@@ -1,7 +1,7 @@
 'use client';
 
-import { useRef, type ReactNode } from 'react';
-import { ensureGsapRegistered, gsap, SplitText, useGSAP } from '@/lib/motion/gsap';
+import { useEffect, useRef, type ReactNode } from 'react';
+import { loadGsap, loadScrollTrigger, loadSplitText } from '@/lib/motion/gsap';
 import { MOTION_DURATIONS, MOTION_EASES } from '@/lib/motion/eases';
 import { cn } from '@/lib/utils/cn';
 import { useMotion } from './MotionProvider';
@@ -18,8 +18,8 @@ interface RevealProps {
 
 /**
  * Progressive-enhancement text and media reveal wrapper (A02, A04, A05, A21).
- * Always visible in SSR when JS is disabled; runs SplitText only after document.fonts.ready
- * and reverts cleanly on unmount.
+ * Always visible in SSR when JS is disabled; dynamically loads GSAP plugins
+ * after hydration/fonts-ready and reverts cleanly via gsap.context on unmount.
  */
 export function Reveal({
   children,
@@ -31,84 +31,119 @@ export function Reveal({
   const containerRef = useRef<HTMLElement>(null);
   const { tier, reduced } = useMotion();
 
-  useGSAP(
-    () => {
-      ensureGsapRegistered();
-      const el = containerRef.current;
-      if (!el) return;
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
 
-      if (tier === 'C' || reduced) {
-        el.dataset.revealed = 'true';
-        gsap.set(el, { clearProps: 'all', opacity: 1, y: 0 });
-        return;
+    if (tier === 'C' || reduced) {
+      el.dataset.revealed = 'true';
+      el.style.opacity = '';
+      el.style.transform = '';
+      void loadGsap().then((gsap) => {
+        if (containerRef.current) {
+          gsap.set(containerRef.current, { clearProps: 'all', opacity: 1, y: 0 });
+        }
+      });
+      return;
+    }
+
+    let cancelled = false;
+    let ctx: { revert: () => void } | null = null;
+    let splitRevert: (() => void) | null = null;
+    let observer: IntersectionObserver | null = null;
+
+    const run = async () => {
+      if (variant === 'scrub-words') {
+        await new Promise<void>((resolve) => {
+          observer = new IntersectionObserver(
+            (entries) => {
+              if (entries[0]?.isIntersecting) {
+                observer?.disconnect();
+                observer = null;
+                resolve();
+              }
+            },
+            { rootMargin: '240px 0px' },
+          );
+          observer.observe(el);
+        });
       }
+      if (cancelled || !containerRef.current) return;
+
+      const { gsap } = await loadScrollTrigger();
+      if (cancelled || !containerRef.current) return;
+      const target = containerRef.current;
 
       if (variant === 'mask') {
-        el.dataset.revealed = 'true';
-        if (tier === 'B') {
+        target.dataset.revealed = 'true';
+        ctx = gsap.context(() => {
+          if (tier === 'B') {
+            gsap.fromTo(
+              target,
+              { opacity: 0 },
+              {
+                opacity: 1,
+                duration: MOTION_DURATIONS.base,
+                delay,
+                ease: MOTION_EASES.outQuad,
+                scrollTrigger: { trigger: target, start: 'top 88%', once: true },
+              },
+            );
+            return;
+          }
           gsap.fromTo(
-            el,
-            { opacity: 0 },
+            target,
+            { clipPath: 'inset(0% 0% 100% 0%)' },
             {
-              opacity: 1,
-              duration: MOTION_DURATIONS.base,
+              clipPath: 'inset(0% 0% 0% 0%)',
+              duration: MOTION_DURATIONS.maskReveal,
               delay,
-              ease: MOTION_EASES.outQuad,
-              scrollTrigger: { trigger: el, start: 'top 88%', once: true },
+              ease: MOTION_EASES.outExpo,
+              clearProps: 'clipPath',
+              scrollTrigger: { trigger: target, start: 'top 88%', once: true },
             },
           );
-          return;
-        }
-        gsap.fromTo(
-          el,
-          { clipPath: 'inset(0% 0% 100% 0%)' },
-          {
-            clipPath: 'inset(0% 0% 0% 0%)',
-            duration: MOTION_DURATIONS.maskReveal,
-            delay,
-            ease: MOTION_EASES.outExpo,
-            clearProps: 'clipPath',
-            scrollTrigger: { trigger: el, start: 'top 88%', once: true },
-          },
-        );
+        }, target);
         return;
       }
 
       if (variant === 'fade' || tier === 'B') {
-        gsap.fromTo(
-          el,
-          { opacity: 0, y: 18 },
-          {
-            opacity: 1,
-            y: 0,
-            duration: MOTION_DURATIONS.slow,
-            delay,
-            ease: MOTION_EASES.outExpo,
-            onStart: () => {
-              el.dataset.revealed = 'true';
+        ctx = gsap.context(() => {
+          gsap.fromTo(
+            target,
+            { opacity: 0, y: 18 },
+            {
+              opacity: 1,
+              y: 0,
+              duration: MOTION_DURATIONS.slow,
+              delay,
+              ease: MOTION_EASES.outExpo,
+              onStart: () => {
+                target.dataset.revealed = 'true';
+              },
+              clearProps: 'transform,opacity',
+              scrollTrigger: { trigger: target, start: 'top 86%', once: true },
             },
-            clearProps: 'transform,opacity',
-            scrollTrigger: { trigger: el, start: 'top 86%', once: true },
-          },
-        );
+          );
+        }, target);
         return;
       }
 
-      let cancelled = false;
-      let splitInstance: SplitText | null = null;
-      let anim: gsap.core.Tween | null = null;
+      const [{ SplitText }] = await Promise.all([
+        loadSplitText(),
+        document.fonts?.ready ?? Promise.resolve(),
+      ]);
+      if (cancelled || !containerRef.current) return;
 
-      const fontsReady = document.fonts?.ready ?? Promise.resolve();
-      void fontsReady.then(() => {
-        if (cancelled || !containerRef.current) return;
-        const target = containerRef.current;
-        target.dataset.revealed = 'true';
-        gsap.set(target, { opacity: 1, y: 0 });
+      target.dataset.revealed = 'true';
+      gsap.set(target, { opacity: 1, y: 0 });
 
+      ctx = gsap.context(() => {
         if (variant === 'scrub-words') {
-          splitInstance = SplitText.create(target, { type: 'words' });
-          anim = gsap.fromTo(
-            splitInstance.words,
+          const split = SplitText.create(target, { type: 'words' });
+          splitRevert = () => split.revert();
+          gsap.fromTo(
+            split.words,
             { opacity: 0.22 },
             {
               opacity: 1,
@@ -125,14 +160,15 @@ export function Reveal({
           return;
         }
 
-        splitInstance = SplitText.create(target, {
+        const split = SplitText.create(target, {
           type: variant === 'words' ? 'words' : 'lines',
           mask: variant === 'lines' ? 'lines' : undefined,
           autoSplit: true,
         });
+        splitRevert = () => split.revert();
 
-        const items = variant === 'words' ? splitInstance.words : splitInstance.lines;
-        anim = gsap.fromTo(
+        const items = variant === 'words' ? split.words : split.lines;
+        gsap.fromTo(
           items,
           { yPercent: 108, opacity: variant === 'words' ? 0 : 1 },
           {
@@ -145,16 +181,18 @@ export function Reveal({
             scrollTrigger: { trigger: target, start: 'top 86%', once: true },
           },
         );
-      });
+      }, target);
+    };
 
-      return () => {
-        cancelled = true;
-        anim?.kill();
-        splitInstance?.revert();
-      };
-    },
-    { scope: containerRef, dependencies: [tier, reduced, variant, delay], revertOnUpdate: true },
-  );
+    void run();
+
+    return () => {
+      cancelled = true;
+      observer?.disconnect();
+      ctx?.revert();
+      splitRevert?.();
+    };
+  }, [delay, reduced, tier, variant]);
 
   const Comp = as;
 

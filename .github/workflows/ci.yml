@@ -43,7 +43,9 @@ jobs:
       - name: Production build
         env:
           NEXT_PUBLIC_SITE_URL: https://suryapamungkas.vercel.app
-        run: pnpm build
+        run: |
+          pnpm build
+          pnpm check:bundles
 
       - name: Install Playwright browser
         run: pnpm exec playwright install --with-deps chromium

@@ -11,8 +11,7 @@ import {
 } from 'react';
 import { usePathname } from 'next/navigation';
 import type Lenis from 'lenis';
-import { createSmoothScroll } from '@/lib/motion/lenis';
-import { ensureGsapRegistered, ScrollTrigger } from '@/lib/motion/gsap';
+import { loadScrollTrigger, refreshScrollTriggerIfLoaded } from '@/lib/motion/gsap';
 import { useMotion } from './MotionProvider';
 
 export interface SmoothScrollContextValue {
@@ -34,7 +33,7 @@ const SmoothScrollContext = createContext<SmoothScrollContextValue>({
 
 /**
  * Manages the single Lenis instance driven by GSAP's ticker on desktop fine-pointer devices.
- * Automatically disabled in Tier C and on touch/coarse pointer devices (§7.2).
+ * Dynamically imports Lenis and ScrollTrigger after mount so critical initial JS stays lean (§9.2).
  */
 export function SmoothScroll({ children }: { children: ReactNode }) {
   const { tier, reduced } = useMotion();
@@ -42,48 +41,53 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
   const lenisRef = useRef<Lenis | null>(null);
 
   useEffect(() => {
-    ensureGsapRegistered();
+    if (tier === 'C' || reduced) return;
+    if (window.matchMedia('(pointer: coarse)').matches) return;
 
-    if (tier === 'C' || reduced) {
-      return;
-    }
-
-    if (window.matchMedia('(pointer: coarse)').matches) {
-      return;
-    }
-
-    const controller = createSmoothScroll();
-    lenisRef.current = controller.lenis;
-
+    let cancelled = false;
+    let destroyController: (() => void) | null = null;
     let resizeTimer: ReturnType<typeof setTimeout> | null = null;
-    const onResize = () => {
-      if (resizeTimer) clearTimeout(resizeTimer);
-      resizeTimer = setTimeout(() => {
-        ScrollTrigger.refresh();
-      }, 150);
-    };
+    let removeResize: (() => void) | null = null;
 
-    window.addEventListener('resize', onResize, { passive: true });
-    void document.fonts?.ready?.then(() => {
-      ScrollTrigger.refresh();
-    });
+    void Promise.all([import('@/lib/motion/lenis'), loadScrollTrigger()]).then(
+      ([lenisMod, { ScrollTrigger }]) => {
+        if (cancelled) return;
+        const controller = lenisMod.createSmoothScroll();
+        lenisRef.current = controller.lenis;
+        destroyController = controller.destroy;
+
+        const onResize = () => {
+          if (resizeTimer) clearTimeout(resizeTimer);
+          resizeTimer = setTimeout(() => {
+            ScrollTrigger.refresh();
+          }, 150);
+        };
+
+        window.addEventListener('resize', onResize, { passive: true });
+        removeResize = () => window.removeEventListener('resize', onResize);
+
+        void document.fonts?.ready?.then(() => {
+          if (!cancelled) ScrollTrigger.refresh();
+        });
+      },
+    );
 
     return () => {
+      cancelled = true;
       if (resizeTimer) clearTimeout(resizeTimer);
-      window.removeEventListener('resize', onResize);
+      removeResize?.();
       lenisRef.current = null;
-      controller.destroy();
+      destroyController?.();
     };
   }, [tier, reduced]);
 
-  // Refresh ScrollTrigger measurements when routes change
   useEffect(() => {
-    ensureGsapRegistered();
+    if (tier === 'C' || reduced) return;
     const timer = setTimeout(() => {
-      ScrollTrigger.refresh();
-    }, 60);
+      refreshScrollTriggerIfLoaded();
+    }, 80);
     return () => clearTimeout(timer);
-  }, [pathname]);
+  }, [pathname, reduced, tier]);
 
   const stop = useCallback(() => {
     lenisRef.current?.stop();

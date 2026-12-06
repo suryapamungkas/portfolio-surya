@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, type ReactNode } from 'react';
-import { ensureGsapRegistered, gsap } from '@/lib/motion/gsap';
+import { loadGsap } from '@/lib/motion/gsap';
 import { cn } from '@/lib/utils/cn';
 import { useMotion } from './MotionProvider';
 import { TransitionLink } from './TransitionLink';
@@ -39,44 +39,54 @@ export function MagneticButton({
     if (tier !== 'A' || reduced) return;
     if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
 
-    ensureGsapRegistered();
     const el = wrapperRef.current;
     if (!el) return;
 
-    const xTo = gsap.quickTo(el, 'x', { duration: 0.35, ease: 'power3.out' });
-    const yTo = gsap.quickTo(el, 'y', { duration: 0.35, ease: 'power3.out' });
+    let cancelled = false;
+    let cleanupListeners: (() => void) | null = null;
 
-    const onPointerMove = (e: PointerEvent) => {
-      const rect = el.getBoundingClientRect();
-      const centerX = rect.left + rect.width / 2;
-      const centerY = rect.top + rect.height / 2;
-      const dx = e.clientX - centerX;
-      const dy = e.clientY - centerY;
-      const dist = Math.hypot(dx, dy);
+    void loadGsap().then((gsap) => {
+      if (cancelled || !wrapperRef.current) return;
+      const xTo = gsap.quickTo(el, 'x', { duration: 0.35, ease: 'power3.out' });
+      const yTo = gsap.quickTo(el, 'y', { duration: 0.35, ease: 'power3.out' });
 
-      if (dist <= MAGNETIC_RADIUS_PX + Math.max(rect.width, rect.height) * 0.35) {
-        xTo(dx * MAGNETIC_STRENGTH);
-        yTo(dy * MAGNETIC_STRENGTH);
-      } else {
+      const onPointerMove = (e: PointerEvent) => {
+        const rect = el.getBoundingClientRect();
+        const centerX = rect.left + rect.width / 2;
+        const centerY = rect.top + rect.height / 2;
+        const dx = e.clientX - centerX;
+        const dy = e.clientY - centerY;
+        const dist = Math.hypot(dx, dy);
+
+        if (dist <= MAGNETIC_RADIUS_PX + Math.max(rect.width, rect.height) * 0.35) {
+          xTo(dx * MAGNETIC_STRENGTH);
+          yTo(dy * MAGNETIC_STRENGTH);
+        } else {
+          xTo(0);
+          yTo(0);
+        }
+      };
+
+      const reset = () => {
         xTo(0);
         yTo(0);
-      }
-    };
+      };
 
-    const reset = () => {
-      xTo(0);
-      yTo(0);
-    };
+      el.addEventListener('pointermove', onPointerMove, { passive: true });
+      el.addEventListener('pointerleave', reset);
+      el.addEventListener('focusout', reset);
 
-    el.addEventListener('pointermove', onPointerMove, { passive: true });
-    el.addEventListener('pointerleave', reset);
-    el.addEventListener('focusout', reset);
+      cleanupListeners = () => {
+        el.removeEventListener('pointermove', onPointerMove);
+        el.removeEventListener('pointerleave', reset);
+        el.removeEventListener('focusout', reset);
+        gsap.set(el, { clearProps: 'transform' });
+      };
+    });
 
     return () => {
-      el.removeEventListener('pointermove', onPointerMove);
-      el.removeEventListener('pointerleave', reset);
-      el.removeEventListener('focusout', reset);
-      gsap.set(el, { clearProps: 'transform' });
+      cancelled = true;
+      cleanupListeners?.();
     };
   }, [reduced, tier]);
 

@@ -4,6 +4,7 @@ import { Analytics } from '@vercel/analytics/next';
 import { SpeedInsights } from '@vercel/speed-insights/next';
 import './globals.css';
 import { siteConfig } from '@/content/site.config';
+import { projects } from '@/content/projects';
 import { Footer } from '@/components/layout/Footer';
 import { SiteShell } from '@/components/layout/SiteShell';
 import { JsonLd } from '@/components/seo/JsonLd';
@@ -69,10 +70,20 @@ export const metadata: Metadata = {
   },
 };
 
-const HEAD_BOOT_SCRIPT = `(function(){var r=document.documentElement;r.classList.add('js');try{var rm=window.matchMedia('(prefers-reduced-motion: reduce)').matches;var fc=localStorage.getItem('sp-reduced')==='1';var booted=sessionStorage.getItem('sp-booted')==='1';var force=/[?&]boot=force(?:&|$)/.test(window.location.search);if(!rm&&!fc&&(force||(!booted&&!navigator.webdriver))){r.classList.add('boot');}}catch(e){}setTimeout(function(){if(r.dataset.motion!=='ready'){r.classList.add('motion-failed');r.classList.remove('boot');}},4000);setTimeout(function(){r.classList.remove('boot');},2500);})();`;
+const HEAD_BOOT_SCRIPT = `(function(){var r=document.documentElement;r.classList.add('js');try{var rm=window.matchMedia('(prefers-reduced-motion: reduce)').matches;var fc=localStorage.getItem('sp-reduced')==='1';var booted=sessionStorage.getItem('sp-booted')==='1';var force=/[?&]boot=force(?:&|$)/.test(window.location.search);var bot=/bot|crawl|spider|lighthouse|headless/i.test(navigator.userAgent)||navigator.webdriver;if(!rm&&!fc&&(force||(!booted&&!bot))){r.classList.add('boot');}}catch(e){}setTimeout(function(){if(r.dataset.motion!=='ready'){r.classList.add('motion-failed');r.classList.remove('boot');}},4000);setTimeout(function(){r.classList.remove('boot');},2500);})();`;
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   const isVercel = Boolean(process.env.VERCEL);
+  const paletteProjects = projects.map((p) => ({
+    slug: p.slug,
+    order: p.order,
+    title: p.title,
+    year: p.year,
+    type: p.type,
+    stack: p.stack,
+    services: p.services,
+    summary: p.summary,
+  }));
 
   return (
     <html
@@ -87,7 +98,9 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
       </head>
       <body className="flex min-h-dvh flex-col bg-bg text-text antialiased">
         <div id="boot" aria-hidden="true" inert />
-        <SiteShell footer={<Footer />}>{children}</SiteShell>
+        <SiteShell footer={<Footer />} paletteProjects={paletteProjects}>
+          {children}
+        </SiteShell>
         {isVercel ? (
           <>
             <Analytics />

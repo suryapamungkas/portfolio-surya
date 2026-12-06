@@ -1,20 +1,23 @@
 'use client';
 
-import { ensureGsapRegistered, gsap } from './gsap';
+import { loadGsap } from './gsap';
 
 const INITIAL_SAMPLE_COUNT = 45;
 const INITIAL_MIN_FPS = 45;
 const SUSTAINED_WINDOW_MS = 2000;
 const SUSTAINED_MIN_FPS = 40;
-const MAX_REASONABLE_DELTA_MS = 250; // ignores tab-switch pauses
+const MAX_REASONABLE_DELTA_MS = 250;
 
 /**
- * Monitors frame pacing on GSAP's shared ticker and triggers a one-way downgrade A -> B on slow devices.
+ * Samples frame pacing on GSAP's shared ticker after initial load settles:
+ * 45-frame median check followed by one 2 s verification window, downgrading A -> B if slow,
+ * then detaching cleanly so static pages consume zero idle RAF/CPU (§7.1, §9.3).
  */
 export function startFpsProbe(onDowngrade: () => void): () => void {
-  ensureGsapRegistered();
-
   let active = true;
+  let removeTicker: (() => void) | null = null;
+  let startTimer: ReturnType<typeof setTimeout> | null = null;
+
   let lastTime = performance.now();
   const initialSamples: number[] = [];
   let initialEvaluated = false;
@@ -34,13 +37,22 @@ export function startFpsProbe(onDowngrade: () => void): () => void {
     }
   };
 
+  const cleanup = () => {
+    if (startTimer) {
+      clearTimeout(startTimer);
+      startTimer = null;
+    }
+    removeTicker?.();
+    removeTicker = null;
+    document.removeEventListener('visibilitychange', handleVisibility);
+  };
+
   const tick = () => {
     if (!active || document.hidden) return;
     const now = performance.now();
     const dt = now - lastTime;
     lastTime = now;
 
-    // Ignore extreme gaps from background pauses or breakpoints
     if (dt <= 0 || dt > MAX_REASONABLE_DELTA_MS) {
       resetClocks();
       return;
@@ -69,24 +81,24 @@ export function startFpsProbe(onDowngrade: () => void): () => void {
     const elapsed = now - windowStart;
     if (elapsed >= SUSTAINED_WINDOW_MS) {
       const avgFps = (windowFrames * 1000) / elapsed;
+      active = false;
+      cleanup();
       if (avgFps < SUSTAINED_MIN_FPS) {
-        active = false;
-        cleanup();
         onDowngrade();
-        return;
       }
-      windowStart = now;
-      windowFrames = 0;
     }
   };
 
-  const cleanup = () => {
-    gsap.ticker.remove(tick);
-    document.removeEventListener('visibilitychange', handleVisibility);
-  };
-
-  document.addEventListener('visibilitychange', handleVisibility);
-  gsap.ticker.add(tick);
+  startTimer = setTimeout(() => {
+    if (!active) return;
+    document.addEventListener('visibilitychange', handleVisibility);
+    void loadGsap().then((gsap) => {
+      if (!active) return;
+      resetClocks();
+      gsap.ticker.add(tick);
+      removeTicker = () => gsap.ticker.remove(tick);
+    });
+  }, 1200);
 
   return () => {
     active = false;

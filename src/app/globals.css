@@ -282,3 +282,25 @@ html[data-tier='C'] .text-roll-track {
   transition: none !important;
   transform: none !important;
 }
+
+/* Compositor-only Marquee loop (A15) — zero main-thread JS ticks */
+@keyframes marquee-scroll {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .marquee-track {
+    animation: marquee-scroll var(--marquee-duration, 28s) linear infinite;
+  }
+
+  .marquee-root:hover .marquee-track,
+  .marquee-root:focus-within .marquee-track,
+  .marquee-root[data-paused='true'] .marquee-track {
+    animation-play-state: paused;
+  }
+}

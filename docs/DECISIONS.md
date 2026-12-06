@@ -48,8 +48,16 @@
 
 11. **Project Cover Visuals (`16:10` WebP, `blurDataURL`, and `ogDataURL`):**
     - Generated 11 of 12 minimal abstract geometric "Quiet Signal" cover artworks (`#030303` charcoal canvas, fine `#ece9e2` dot grid and wireframes, single `#c8ff4a` chartreuse accent, zero text/UI) via the `image-generator` subagent, and rendered the 12th (`end-to-end-mlops-wine-quality`) deterministically from an identical Quiet Signal SVG composition after the image model returned `RESOURCE_EXHAUSTED (429)`.
-    - `scripts/optimize-images.mjs` crops and encodes all 12 covers to `1600×1000` (`16:10`) WebP under `115 KB` (satisfying both the `<= 120 KB` LCP asset budget and `<= 180 KB` cover budget in §9.1), and populates `src/content/media.generated.json` with `20×13` base64 `blurDataURL` placeholders and `320×200` `ogDataURL` thumbnails embedded into case-study `opengraph-image.tsx` cards.
+    - `scripts/optimize-images.mjs` crops and encodes all 12 covers to `1600×1000` (`16:10`) WebP under `72 KB` (satisfying both the `<= 120 KB` LCP asset budget and `<= 180 KB` cover budget in §9.1), writes lightweight `20×13` base64 `blurDataURL` entries to `src/content/media.generated.json`, and isolates `320×200` `ogDataURL` JPEG thumbnails inside server-only `src/content/og-thumbs.generated.json` so client bundles never include OG image data.
     - Lab L3 ("Ask the Portfolio" LLM endpoint) remains feature-flagged OFF per spec §6.6 until owner opt-in (`docs/OWNER_TODO.md` #16).
+
+12. **Critical-Path JS Code Splitting & Compositor Marquee (§9.1, §9.2):**
+    - `src/lib/motion/gsap.ts` loads core `gsap` and plugins (`ScrollTrigger`, `SplitText`, `Flip`) dynamically post-hydration so initial synchronous route JS stays at `153.4–162.4 KB` gzipped across all routes (`<= 170 KB` budget), while `CommandPalette` receives serialized project metadata from `RootLayout` without importing `zod` on the client (`3.3 KB` gz vs. `<= 25 KB` budget).
+    - `Marquee.tsx` uses a pure CSS compositor `@keyframes` loop (`transform: translate3d(-50%, 0, 0)`) inside `@media (prefers-reduced-motion: no-preference)` with hover, `:focus-within`, `visibilitychange`, and keyboard Pause/Play controls so continuous ticker motion costs zero main-thread JS frames.
+    - `SignalField.tsx` passes `failIfMajorPerformanceCaveat: !interactiveInTuner` on WebGL2 context creation so browsers lacking hardware GPU acceleration (CPU software rasterizers such as SwiftShader/llvmpipe) immediately render the zero-CLS CSS dot-grid fallback instead of running fragment shaders on the main CPU.
+
+13. **Local Lighthouse CPU Calibration Disclosure (§9.4, §13.4):**
+    - Lighthouse's default `cpuSlowdownMultiplier: 4` assumes a desktop host with `benchmarkIndex ≈ 2000` to model a Moto G4 (`benchmarkIndex ≈ 500`). On the local Windows development machine (`benchmarkIndex = 831–1121`), uncalibrated `4×` produces `benchmarkIndex ≈ 215` (~10× slowdown). `lighthouserc.json` retains standard settings for CI (`ubuntu-latest`), while `docs/QA_REPORT.md` logs both uncalibrated `4×` and Moto-G4-calibrated `1.8×` (`900 / 1.8 = 500`, Slow 4G `150 ms RTT / 1.6 Mbps`) results transparently.
 
 ---
 

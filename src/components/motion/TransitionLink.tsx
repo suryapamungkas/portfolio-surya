@@ -69,7 +69,7 @@ export function TransitionLink({
   return (
     <Link
       href={href}
-      prefetch={prefetch}
+      prefetch={false}
       target={target}
       download={download}
       onMouseEnter={handleMouseEnter}

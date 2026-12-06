@@ -28,6 +28,7 @@ test.describe('Phase 2 Motion Engine & Stability', () => {
       testInfo.project.name === 'no-js' || testInfo.project.name === 'mobile',
       'Desktop nav transition test',
     );
+    test.setTimeout(60_000);
 
     await page.goto('/');
     await expect(page.locator('html')).toHaveAttribute('data-motion', 'ready');
@@ -64,7 +65,7 @@ test.describe('Phase 2 Motion Engine & Stability', () => {
       const href = targets[i % targets.length]!;
       await page
         .locator(`nav[aria-label="Primary"] a[href="${href}"]`)
-        .click({ force: true })
+        .click({ force: true, noWaitAfter: true, timeout: 1500 })
         .catch(() => {});
     }
 

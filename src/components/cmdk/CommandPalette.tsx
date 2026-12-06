@@ -1,9 +1,8 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { projects } from '@/content/projects';
+import { gsap } from 'gsap';
 import { siteConfig } from '@/content/site.config';
-import { ensureGsapRegistered, gsap } from '@/lib/motion/gsap';
 import { MOTION_DURATIONS, MOTION_EASES } from '@/lib/motion/eases';
 import { cn } from '@/lib/utils/cn';
 import { Icon } from '@/components/ui/Icon';
@@ -11,9 +10,21 @@ import { useMotion } from '@/components/motion/MotionProvider';
 import { useSmoothScroll } from '@/components/motion/SmoothScroll';
 import { usePageTransition } from '@/components/motion/TransitionProvider';
 
+export interface PaletteProjectEntry {
+  slug: string;
+  order: number;
+  title: string;
+  year: number;
+  type: string;
+  stack: readonly string[];
+  services: readonly string[];
+  summary: string;
+}
+
 export interface CommandPaletteProps {
   open: boolean;
   onClose: (didNavigate?: boolean) => void;
+  projects: readonly PaletteProjectEntry[];
 }
 
 type CommandGroup = 'Navigate' | 'Projects' | 'Actions';
@@ -40,7 +51,7 @@ function matchesQuery(item: CommandItem, rawQuery: string): boolean {
  * Uses native <dialog> + showModal() (no redundant role="dialog"/aria-modal per MWG dialog guide),
  * ARIA combobox/listbox navigation, IME-safe Enter, and debounced polite count announcements.
  */
-export function CommandPalette({ open, onClose }: CommandPaletteProps) {
+export function CommandPalette({ open, onClose, projects }: CommandPaletteProps) {
   const { tier, reduced, forcedCalm, toggleForcedCalm } = useMotion();
   const { stop, start } = useSmoothScroll();
   const transition = usePageTransition();
@@ -187,7 +198,7 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
     }
 
     return [...navItems, ...projectItems, ...actionItems];
-  }, [forcedCalm, goTo, onClose, toggleForcedCalm]);
+  }, [forcedCalm, goTo, onClose, projects, toggleForcedCalm]);
 
   const filteredItems = useMemo(
     () => allItems.filter((item) => matchesQuery(item, query)),
@@ -226,7 +237,6 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
       });
 
       if (tier !== 'C' && !reduced && panelRef.current) {
-        ensureGsapRegistered();
         gsap.fromTo(
           panelRef.current,
           { opacity: 0, scale: 0.98 },

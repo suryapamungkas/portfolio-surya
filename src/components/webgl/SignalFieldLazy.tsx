@@ -11,27 +11,50 @@ const DynamicSignalField = dynamic(() => import('./SignalField').then((mod) => m
 });
 
 /**
- * Defers WebGL2 SignalField chunk loading until browser idle after hero paint (§7.6, §9.2)
- * and isolates any WebGL error inside an ErrorBoundary (M15).
+ * Defers WebGL2 SignalField chunk loading until window load + browser idle (§7.6, §9.2)
+ * so hero LCP & hydration face zero GPU/main-thread contention, wrapped in ErrorBoundary (M15).
  */
 export function SignalFieldLazy(props: SignalFieldProps) {
   const [idleReady, setIdleReady] = useState(false);
 
   useEffect(() => {
+    let cancelled = false;
+    let idleId: number | null = null;
+    let timerId: ReturnType<typeof setTimeout> | null = null;
+
     const win = window as Window & {
       requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
       cancelIdleCallback?: (id: number) => void;
     };
 
-    if (typeof win.requestIdleCallback === 'function') {
-      const id = win.requestIdleCallback(() => setIdleReady(true), { timeout: 600 });
-      return () => {
-        win.cancelIdleCallback?.(id);
-      };
+    const scheduleIdle = () => {
+      if (cancelled) return;
+      if (typeof win.requestIdleCallback === 'function') {
+        idleId = win.requestIdleCallback(
+          () => {
+            if (!cancelled) setIdleReady(true);
+          },
+          { timeout: 1200 },
+        );
+      } else {
+        timerId = setTimeout(() => {
+          if (!cancelled) setIdleReady(true);
+        }, 350);
+      }
+    };
+
+    if (document.readyState === 'complete') {
+      scheduleIdle();
+    } else {
+      window.addEventListener('load', scheduleIdle, { once: true });
     }
 
-    const timer = setTimeout(() => setIdleReady(true), 120);
-    return () => clearTimeout(timer);
+    return () => {
+      cancelled = true;
+      window.removeEventListener('load', scheduleIdle);
+      if (idleId !== null) win.cancelIdleCallback?.(idleId);
+      if (timerId !== null) clearTimeout(timerId);
+    };
   }, []);
 
   const fallback = (

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { ensureGsapRegistered, gsap } from '@/lib/motion/gsap';
+import { loadGsap } from '@/lib/motion/gsap';
 import { MOTION_DURATIONS, MOTION_EASES } from '@/lib/motion/eases';
 import { useMotion } from './MotionProvider';
 
@@ -51,102 +51,105 @@ export function Preloader({ greetings }: PreloaderProps) {
 
   useEffect(() => {
     if (!bootContainer) return;
-    ensureGsapRegistered();
 
     const root = document.documentElement;
     let cancelled = false;
     let greetingInterval: ReturnType<typeof setInterval> | null = null;
     let finishTimeout: ReturnType<typeof setTimeout> | null = null;
-    let exitTween: gsap.core.Timeline | null = null;
+    let exitTween: { kill: () => void } | null = null;
 
-    const finishBoot = () => {
+    void loadGsap().then((gsap) => {
       if (cancelled) return;
-      cancelled = true;
-      if (greetingInterval) clearInterval(greetingInterval);
-      if (finishTimeout) clearTimeout(finishTimeout);
 
-      try {
-        window.sessionStorage.setItem('sp-booted', '1');
-      } catch {
-        // Ignore storage errors
-      }
+      const finishBoot = () => {
+        if (cancelled) return;
+        cancelled = true;
+        if (greetingInterval) clearInterval(greetingInterval);
+        if (finishTimeout) clearTimeout(finishTimeout);
 
-      exitTween = gsap.timeline({
-        onComplete: () => {
-          root.classList.remove('boot');
-          gsap.set(bootContainer, { clearProps: 'all' });
-          setBootContainer(null);
-        },
+        try {
+          window.sessionStorage.setItem('sp-booted', '1');
+        } catch {
+          // Ignore storage errors
+        }
+
+        const tl = gsap.timeline({
+          onComplete: () => {
+            root.classList.remove('boot');
+            gsap.set(bootContainer, { clearProps: 'all' });
+            setBootContainer(null);
+          },
+        });
+        exitTween = tl;
+
+        if (dotTrackRef.current) {
+          tl.to(
+            dotTrackRef.current,
+            {
+              scaleX: 1,
+              duration: 0.18,
+              ease: MOTION_EASES.outQuad,
+            },
+            0,
+          );
+        }
+
+        tl.to(
+          bootContainer,
+          {
+            clipPath: 'inset(0% 0% 100% 0%)',
+            duration: tier === 'B' ? 0.35 : 0.55,
+            ease: MOTION_EASES.inOutQuart,
+          },
+          0.1,
+        );
+      };
+
+      gsap.set(bootContainer, {
+        clipPath: 'inset(0% 0% 0% 0%)',
       });
 
       if (dotTrackRef.current) {
-        exitTween.to(
+        gsap.fromTo(
           dotTrackRef.current,
+          { scaleX: 0.08, transformOrigin: '0% 50%' },
           {
-            scaleX: 1,
-            duration: 0.18,
+            scaleX: 0.85,
+            duration: tier === 'B' ? 0.7 : 1.3,
             ease: MOTION_EASES.outQuad,
           },
-          0,
         );
       }
 
-      exitTween.to(
-        bootContainer,
-        {
-          clipPath: 'inset(0% 0% 100% 0%)',
-          duration: tier === 'B' ? 0.35 : 0.55,
-          ease: MOTION_EASES.inOutQuart,
-        },
-        0.1,
-      );
-    };
+      const activeGreetings = tier === 'B' ? [greetings[0] ?? 'Halo'] : greetings;
+      let idx = 0;
+      if (wordRef.current && activeGreetings[0]) {
+        wordRef.current.textContent = activeGreetings[0];
+      }
 
-    gsap.set(bootContainer, {
-      clipPath: 'inset(0% 0% 0% 0%)',
-    });
+      if (activeGreetings.length > 1) {
+        greetingInterval = setInterval(() => {
+          idx = (idx + 1) % activeGreetings.length;
+          if (wordRef.current) {
+            wordRef.current.textContent = activeGreetings[idx] ?? 'Halo';
+          }
+        }, 210);
+      }
 
-    if (dotTrackRef.current) {
-      gsap.fromTo(
-        dotTrackRef.current,
-        { scaleX: 0.08, transformOrigin: '0% 50%' },
-        {
-          scaleX: 0.85,
-          duration: tier === 'B' ? 0.7 : 1.3,
-          ease: MOTION_EASES.outQuad,
-        },
-      );
-    }
+      const minMs =
+        tier === 'B' ? MOTION_DURATIONS.bootTierB * 1000 : MOTION_DURATIONS.bootMin * 1000;
+      const maxMs = MOTION_DURATIONS.bootMax * 1000;
+      const startedAt = performance.now();
 
-    const activeGreetings = tier === 'B' ? [greetings[0] ?? 'Halo'] : greetings;
-    let idx = 0;
-    if (wordRef.current && activeGreetings[0]) {
-      wordRef.current.textContent = activeGreetings[0];
-    }
+      finishTimeout = setTimeout(finishBoot, maxMs - 550);
 
-    if (activeGreetings.length > 1) {
-      greetingInterval = setInterval(() => {
-        idx = (idx + 1) % activeGreetings.length;
-        if (wordRef.current) {
-          wordRef.current.textContent = activeGreetings[idx] ?? 'Halo';
-        }
-      }, 210);
-    }
-
-    const minMs =
-      tier === 'B' ? MOTION_DURATIONS.bootTierB * 1000 : MOTION_DURATIONS.bootMin * 1000;
-    const maxMs = MOTION_DURATIONS.bootMax * 1000;
-    const startedAt = performance.now();
-
-    // Hard cap at 2.4s (§7.5)
-    finishTimeout = setTimeout(finishBoot, maxMs - 550);
-
-    const readyPromise = document.fonts?.ready ?? Promise.resolve();
-    void readyPromise.then(() => {
-      if (cancelled) return;
-      const elapsed = performance.now() - startedAt;
-      const remaining = Math.max(0, minMs - elapsed);
-      setTimeout(finishBoot, remaining);
+      const readyPromise = document.fonts?.ready ?? Promise.resolve();
+      void readyPromise.then(() => {
+        if (cancelled) return;
+        const elapsed = performance.now() - startedAt;
+        const remaining = Math.max(0, minMs - elapsed);
+        setTimeout(finishBoot, remaining);
+      });
     });
 
     return () => {

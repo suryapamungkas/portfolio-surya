@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { ensureGsapRegistered, gsap } from '@/lib/motion/gsap';
+import { loadGsap } from '@/lib/motion/gsap';
 import { MOTION_DURATIONS, MOTION_EASES } from '@/lib/motion/eases';
 import { computeTimeBridge, msUntilNextMinute, type TimeBridgeSnapshot } from '@/lib/utils/time';
 import { useMotion } from '@/components/motion/MotionProvider';
@@ -28,17 +28,19 @@ export function LocalTime({ timeZone }: LocalTimeProps) {
       setSnapshot(next);
 
       if (animateTick && tier !== 'C' && !reduced && textRef.current) {
-        ensureGsapRegistered();
-        gsap.fromTo(
-          textRef.current,
-          { opacity: 0.35 },
-          {
-            opacity: 1,
-            duration: MOTION_DURATIONS.fast,
-            ease: MOTION_EASES.outQuad,
-            clearProps: 'opacity',
-          },
-        );
+        const el = textRef.current;
+        void loadGsap().then((gsap) => {
+          gsap.fromTo(
+            el,
+            { opacity: 0.35 },
+            {
+              opacity: 1,
+              duration: MOTION_DURATIONS.fast,
+              ease: MOTION_EASES.outQuad,
+              clearProps: 'opacity',
+            },
+          );
+        });
       }
 
       timer = setTimeout(() => refresh(true), msUntilNextMinute(new Date()));

@@ -1,9 +1,11 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { useUrlSearchString } from '@/lib/utils/url-search';
 import { cn } from '@/lib/utils/cn';
 import { Icon } from '@/components/ui/Icon';
+
+const subscribeNoop = () => () => {};
 
 interface FieldErrors {
   name?: string;
@@ -16,6 +18,11 @@ interface FieldErrors {
  * Synchronizes aria-invalid and dynamic error descriptions only after user interaction (MWG guides).
  */
 export function ContactForm() {
+  const isHydrated = useSyncExternalStore(
+    subscribeNoop,
+    () => true,
+    () => false,
+  );
   const searchString = useUrlSearchString();
   const formRef = useRef<HTMLFormElement>(null);
   const nameRef = useRef<HTMLInputElement>(null);
@@ -193,6 +200,7 @@ export function ContactForm() {
         ref={formRef}
         action="/api/contact"
         method="POST"
+        noValidate={isHydrated}
         onSubmit={handleSubmit}
         className="space-y-6 rounded-[var(--r-md)] border border-line bg-surface-1 p-6 sm:p-8"
       >

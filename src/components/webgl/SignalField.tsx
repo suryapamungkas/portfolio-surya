@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { ensureGsapRegistered, gsap } from '@/lib/motion/gsap';
+import { gsap } from 'gsap';
 import { cn } from '@/lib/utils/cn';
 import { useMotion } from '@/components/motion/MotionProvider';
 import {
@@ -56,7 +56,6 @@ export function SignalField({
 
   useEffect(() => {
     if (!shouldRunShader) return;
-    ensureGsapRegistered();
 
     const wrapper = wrapperRef.current;
     const canvas = canvasRef.current;
@@ -69,6 +68,7 @@ export function SignalField({
       stencil: false,
       powerPreference: 'low-power',
       preserveDrawingBuffer: false,
+      failIfMajorPerformanceCaveat: !interactiveInTuner,
     });
 
     if (!gl) {

@@ -9,8 +9,13 @@ import { TransitionProvider } from '@/components/motion/TransitionProvider';
 import { Preloader } from '@/components/motion/Preloader';
 import { SkipLink } from '@/components/layout/SkipLink';
 import { Header } from '@/components/layout/Header';
-import { MenuOverlay } from '@/components/layout/MenuOverlay';
 import { ErrorBoundary } from '@/components/ui/ErrorBoundary';
+import type { PaletteProjectEntry } from '@/components/cmdk/CommandPalette';
+
+const DynamicMenuOverlay = dynamic(
+  () => import('@/components/layout/MenuOverlay').then((mod) => mod.MenuOverlay),
+  { ssr: false },
+);
 
 const DynamicCursor = dynamic(
   () => import('@/components/motion/Cursor').then((mod) => mod.Cursor),
@@ -25,6 +30,7 @@ const DynamicCommandPalette = dynamic(
 interface SiteShellProps {
   children: ReactNode;
   footer: ReactNode;
+  paletteProjects: readonly PaletteProjectEntry[];
 }
 
 function isEditableElement(target: EventTarget | null): boolean {
@@ -38,13 +44,24 @@ function isEditableElement(target: EventTarget | null): boolean {
  * Composes global motion providers, preloader, sticky header, mobile menu dialog,
  * lazy custom cursor, lazy command palette, and server footer.
  */
-export function SiteShell({ children, footer }: SiteShellProps) {
+export function SiteShell({ children, footer, paletteProjects }: SiteShellProps) {
+  const [menuMounted, setMenuMounted] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [paletteMounted, setPaletteMounted] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
+  const [finePointer, setFinePointer] = useState(false);
   const paletteTriggerRef = useRef<HTMLElement | null>(null);
 
-  const handleOpenMenu = useCallback(() => setMenuOpen(true), []);
+  useEffect(() => {
+    if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+      queueMicrotask(() => setFinePointer(true));
+    }
+  }, []);
+
+  const handleOpenMenu = useCallback(() => {
+    setMenuMounted(true);
+    setMenuOpen(true);
+  }, []);
   const handleCloseMenu = useCallback(() => setMenuOpen(false), []);
 
   const handleOpenPalette = useCallback(() => {
@@ -106,19 +123,25 @@ export function SiteShell({ children, footer }: SiteShellProps) {
             onOpenPalette={handleOpenPalette}
             menuOpen={menuOpen}
           />
-          <MenuOverlay open={menuOpen} onClose={handleCloseMenu} />
+          {menuMounted ? <DynamicMenuOverlay open={menuOpen} onClose={handleCloseMenu} /> : null}
           <main id="main" tabIndex={-1} className="relative flex-1 outline-none">
             {children}
           </main>
           {footer}
 
-          <ErrorBoundary fallback={null}>
-            <DynamicCursor />
-          </ErrorBoundary>
+          {finePointer ? (
+            <ErrorBoundary fallback={null}>
+              <DynamicCursor />
+            </ErrorBoundary>
+          ) : null}
 
           {paletteMounted ? (
             <ErrorBoundary fallback={null}>
-              <DynamicCommandPalette open={paletteOpen} onClose={handleClosePalette} />
+              <DynamicCommandPalette
+                open={paletteOpen}
+                onClose={handleClosePalette}
+                projects={paletteProjects}
+              />
             </ErrorBoundary>
           ) : null}
         </TransitionProvider>

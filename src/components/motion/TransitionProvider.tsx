@@ -13,7 +13,8 @@ import {
   type ReactNode,
 } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
-import { ensureGsapRegistered, gsap, ScrollTrigger } from '@/lib/motion/gsap';
+import type { gsap as GsapType } from 'gsap';
+import { loadGsap, refreshScrollTriggerIfLoaded } from '@/lib/motion/gsap';
 import { MOTION_DURATIONS, MOTION_EASES } from '@/lib/motion/eases';
 import {
   canStartTransition,
@@ -42,10 +43,11 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
 
   const layerRef = useRef<HTMLDivElement>(null);
   const labelRef = useRef<HTMLSpanElement>(null);
+  const gsapRef = useRef<typeof GsapType | null>(null);
   const machineRef = useRef(createInitialTransitionState());
   const prevPathnameRef = useRef(pathname);
   const failsafeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const activeTweenRef = useRef<gsap.core.Timeline | gsap.core.Tween | null>(null);
+  const activeTweenRef = useRef<{ kill: () => void } | null>(null);
 
   const [announcement, setAnnouncement] = useState('');
 
@@ -73,25 +75,34 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
   const resetOverlayImmediate = useCallback(() => {
     const layer = layerRef.current;
     if (!layer) return;
-    gsap.set(layer, {
-      autoAlpha: 0,
-      clipPath: 'inset(100% 0% 0% 0%)',
-      pointerEvents: 'none',
-    });
+    if (gsapRef.current) {
+      gsapRef.current.set(layer, {
+        autoAlpha: 0,
+        clipPath: 'inset(100% 0% 0% 0%)',
+        pointerEvents: 'none',
+      });
+    } else {
+      layer.style.opacity = '0';
+      layer.style.visibility = 'hidden';
+      layer.style.clipPath = 'inset(100% 0% 0% 0%)';
+      layer.style.pointerEvents = 'none';
+    }
   }, []);
 
   const runReveal = useCallback(() => {
-    ensureGsapRegistered();
     clearFailsafe();
     activeTweenRef.current?.kill();
 
     const layer = layerRef.current;
+    const gsap = gsapRef.current;
     machineRef.current.phase = 'revealing';
 
     scrollTo(0, { immediate: true });
-    ScrollTrigger.refresh();
+    if (tier !== 'C' && !reduced) {
+      refreshScrollTriggerIfLoaded();
+    }
 
-    if (!layer || tier === 'C' || reduced) {
+    if (!layer || !gsap || tier === 'C' || reduced) {
       resetOverlayImmediate();
       machineRef.current = createInitialTransitionState();
       focusAndAnnounceDestination();
@@ -124,7 +135,6 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
     });
   }, [clearFailsafe, focusAndAnnounceDestination, reduced, resetOverlayImmediate, scrollTo, tier]);
 
-  // Detect pathname arrival (either initiated by Signal Wipe or browser popstate)
   useLayoutEffect(() => {
     if (prevPathnameRef.current === pathname) return;
     prevPathnameRef.current = pathname;
@@ -134,12 +144,10 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
       return;
     }
 
-    // Back / forward popstate: short subtle fade only (no full wipe)
-    if (tier !== 'C' && !reduced) {
-      ensureGsapRegistered();
+    if (tier !== 'C' && !reduced && gsapRef.current) {
       const main = document.getElementById('main');
       if (main) {
-        gsap.fromTo(
+        gsapRef.current.fromTo(
           main,
           { opacity: 0.4 },
           {
@@ -150,33 +158,55 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
           },
         );
       }
+      refreshScrollTriggerIfLoaded();
     }
-    ScrollTrigger.refresh();
   }, [pathname, reduced, runReveal, tier]);
 
   useEffect(() => {
-    ensureGsapRegistered();
     resetOverlayImmediate();
+    let cancelled = false;
+    let timer: ReturnType<typeof setTimeout> | null = null;
+
+    const warmGsap = () => {
+      if (cancelled || gsapRef.current) return;
+      void loadGsap().then((g) => {
+        if (!cancelled) {
+          gsapRef.current = g;
+          resetOverlayImmediate();
+        }
+      });
+    };
+
+    if (tier !== 'C' && !reduced) {
+      timer = setTimeout(warmGsap, 900);
+    }
+
     return () => {
+      cancelled = true;
+      if (timer) clearTimeout(timer);
       clearFailsafe();
       activeTweenRef.current?.kill();
     };
-  }, [clearFailsafe, resetOverlayImmediate]);
+  }, [clearFailsafe, reduced, resetOverlayImmediate, tier]);
 
   const prefetch = useCallback(
     (href: string) => {
+      if (!gsapRef.current && tier !== 'C' && !reduced) {
+        void loadGsap().then((g) => {
+          gsapRef.current = g;
+        });
+      }
       try {
         router.prefetch(href);
       } catch {
         // Ignore prefetch errors
       }
     },
-    [router],
+    [reduced, router, tier],
   );
 
   const navigate = useCallback(
     (href: string, explicitLabel?: string) => {
-      ensureGsapRegistered();
       if (!canStartTransition(machineRef.current, pathname, href)) {
         return;
       }
@@ -186,8 +216,10 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
         labelRef.current.textContent = formattedLabel;
       }
 
-      // Tier C / reduced motion: skip spatial wipe, wait for pathname arrival to focus <h1>
-      if (tier === 'C' || reduced || !layerRef.current) {
+      const gsap = gsapRef.current;
+
+      // Tier C / reduced motion (or before async GSAP resolves): direct SPA transition + h1 focus
+      if (tier === 'C' || reduced || !layerRef.current || !gsap) {
         machineRef.current = {
           phase: 'navigating',
           targetHref: href,
@@ -271,7 +303,6 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
     <TransitionContext.Provider value={value}>
       {children}
 
-      {/* Signal Wipe overlay — aria-hidden + inert so assistive tech is never trapped */}
       <div
         id="signal-wipe-layer"
         ref={layerRef}
@@ -285,7 +316,6 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
         </div>
       </div>
 
-      {/* Centralized polite route announcer */}
       <div aria-live="polite" aria-atomic="true" className="visually-hidden">
         {announcement}
       </div>

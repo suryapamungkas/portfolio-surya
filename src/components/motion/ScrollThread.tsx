@@ -1,14 +1,15 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import {
-  DrawSVGPlugin,
-  ensureGsapRegistered,
-  gsap,
-  ScrollTrigger,
-  useGSAP,
-} from '@/lib/motion/gsap';
+import { gsap } from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { DrawSVGPlugin } from 'gsap/DrawSVGPlugin';
+import { useGSAP } from '@gsap/react';
 import { useMotion } from './MotionProvider';
+
+if (typeof window !== 'undefined') {
+  gsap.registerPlugin(ScrollTrigger, DrawSVGPlugin, useGSAP);
+}
 
 interface SectionGeometry {
   height: number;
@@ -92,7 +93,6 @@ export function ScrollThread() {
 
   useGSAP(
     () => {
-      ensureGsapRegistered();
       if (tier !== 'A' || reduced || geometry.height <= 0) return;
 
       const svg = svgRef.current;

@@ -1,7 +1,10 @@
 'use client';
 
 import Lenis from 'lenis';
-import { ensureGsapRegistered, gsap, ScrollTrigger } from './gsap';
+import { gsap } from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+gsap.registerPlugin(ScrollTrigger);
 
 export interface SmoothScrollController {
   lenis: Lenis;
@@ -10,10 +13,9 @@ export interface SmoothScrollController {
 
 /**
  * Attaches a single Lenis instance to GSAP's shared ticker per §7.2.
+ * Dynamically imported by SmoothScroll only on capable fine-pointer desktop sessions.
  */
 export function createSmoothScroll(): SmoothScrollController {
-  ensureGsapRegistered();
-
   const lenis = new Lenis({
     lerp: 0.1,
     smoothWheel: true,

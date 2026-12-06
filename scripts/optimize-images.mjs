@@ -7,6 +7,7 @@ const artifactDir =
   'C:\\Users\\surya\\.gemini\\antigravity\\brain\\d87ebd37-d912-4884-93e4-88386477e7c9';
 const outPublicBase = path.join(rootDir, 'public', 'media', 'projects');
 const generatedJsonPath = path.join(rootDir, 'src', 'content', 'media.generated.json');
+const ogThumbsJsonPath = path.join(rootDir, 'src', 'content', 'og-thumbs.generated.json');
 
 const ARTIFACT_SOURCES = {
   'document-intelligence-pipeline': 'document_intelligence_pipeline_1796544761596.jpg',
@@ -94,6 +95,7 @@ async function encodeWithinBudget(resizedBuffer, maxBytes = 115 * 1024) {
 
 async function main() {
   const metadataMap = {};
+  const ogThumbsMap = {};
 
   for (const [slug, filename] of Object.entries(ARTIFACT_SOURCES)) {
     const outDir = path.join(outPublicBase, slug);
@@ -137,8 +139,8 @@ async function main() {
       height: 1000,
       bytes: webpBuf.length,
       blurDataURL: `data:image/webp;base64,${blurBuf.toString('base64')}`,
-      ogDataURL: `data:image/jpeg;base64,${ogThumbBuf.toString('base64')}`,
     };
+    ogThumbsMap[slug] = `data:image/jpeg;base64,${ogThumbBuf.toString('base64')}`;
 
     console.log(
       `Optimized ${slug}: ${(webpBuf.length / 1024).toFixed(1)} KB (q=${quality}) -> public/media/projects/${slug}/cover.webp`,
@@ -146,8 +148,9 @@ async function main() {
   }
 
   fs.writeFileSync(generatedJsonPath, `${JSON.stringify(metadataMap, null, 2)}\n`, 'utf8');
+  fs.writeFileSync(ogThumbsJsonPath, `${JSON.stringify(ogThumbsMap, null, 2)}\n`, 'utf8');
   console.log(
-    `Wrote ${Object.keys(metadataMap).length} entries to src/content/media.generated.json`,
+    `Wrote ${Object.keys(metadataMap).length} entries to media.generated.json & og-thumbs.generated.json`,
   );
 }
 

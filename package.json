@@ -17,6 +17,7 @@
     "check:copy": "tsx scripts/check-copy.ts",
     "check:freshness": "tsx scripts/check-freshness.ts",
     "check:assets": "tsx scripts/check-assets.ts",
+    "check:bundles": "node scripts/check-bundles.mjs",
     "lhci": "lhci autorun"
   },
   "dependencies": {
