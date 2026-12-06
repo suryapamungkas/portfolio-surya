@@ -5,6 +5,26 @@ import { computeTimeBridge, formatOffsetDifference, msUntilNextMinute } from '@/
 import { buildFilterChips, filterProjects, normalizeWorkFilter } from '@/lib/work/filter';
 import { classifyKnn, generateClusterSample } from '@/lib/lab/knn';
 import { resolveTierFromCapabilities } from '@/lib/motion/tiers';
+import {
+  canStartTransition,
+  createInitialTransitionState,
+  formatDestinationLabel,
+} from '@/lib/motion/transition-machine';
+
+describe('Page transition state machine', () => {
+  it('blocks duplicate transitions while busy and blocks same-URL clicks', () => {
+    const idle = createInitialTransitionState();
+    expect(canStartTransition(idle, '/work', '/about')).toBe(true);
+    expect(canStartTransition(idle, '/work', '/work')).toBe(false);
+    expect(canStartTransition({ ...idle, phase: 'covering' }, '/work', '/about')).toBe(false);
+    expect(canStartTransition({ ...idle, phase: 'navigating' }, '/work', '/about')).toBe(false);
+  });
+
+  it('formats mono destination labels consistently', () => {
+    expect(formatDestinationLabel('/work')).toBe('→ Work');
+    expect(formatDestinationLabel('/work/cosai', 'Case 11')).toBe('→ Case 11');
+  });
+});
 
 describe('Motion tier capability resolver', () => {
   it('selects Tier C when reduced motion or forced calm is active', () => {

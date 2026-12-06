@@ -241,6 +241,13 @@ html.lenis body {
   outline-offset: 4px;
 }
 
+/* Collapse inline header nav below 1024px only when JS and MenuOverlay are active (no-JS keeps links visible) */
+@media (max-width: 1023px) {
+  html.js header[data-has-menu='true'] .html-js-collapse {
+    display: none;
+  }
+}
+
 /* TextRoll CSS-first hover reveal (A14) */
 .text-roll-wrap {
   position: relative;

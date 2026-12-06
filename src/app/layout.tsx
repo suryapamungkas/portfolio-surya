@@ -4,9 +4,8 @@ import { Analytics } from '@vercel/analytics/next';
 import { SpeedInsights } from '@vercel/speed-insights/next';
 import './globals.css';
 import { siteConfig } from '@/content/site.config';
-import { SkipLink } from '@/components/layout/SkipLink';
-import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
+import { SiteShell } from '@/components/layout/SiteShell';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { buildPersonJsonLd, buildWebSiteJsonLd } from '@/lib/seo/jsonld';
 
@@ -88,12 +87,7 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
       </head>
       <body className="flex min-h-dvh flex-col bg-bg text-text antialiased">
         <div id="boot" aria-hidden="true" inert />
-        <SkipLink />
-        <Header />
-        <main id="main" tabIndex={-1} className="relative flex-1 outline-none">
-          {children}
-        </main>
-        <Footer />
+        <SiteShell footer={<Footer />}>{children}</SiteShell>
         {isVercel ? (
           <>
             <Analytics />

@@ -1,10 +1,10 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { siteConfig } from '@/content/site.config';
 import { projects } from '@/content/projects';
 import { experienceItems } from '@/content/experience';
 import { certifications } from '@/content/certifications';
 import { buildRouteMetadata } from '@/lib/seo/metadata';
+import { TransitionLink } from '@/components/motion/TransitionLink';
 import { Tag } from '@/components/ui/Tag';
 import { Icon } from '@/components/ui/Icon';
 
@@ -232,19 +232,21 @@ export default function AboutPage() {
           </p>
         </div>
         <div className="flex flex-wrap gap-4">
-          <Link
+          <TransitionLink
             href="/contact"
+            transitionLabel="Contact"
             className="inline-flex min-h-11 items-center gap-2 rounded-full bg-accent px-6 py-3 font-mono text-sm font-medium text-accent-ink"
           >
             <span>Get in touch</span>
             <Icon name="arrow-right" size={16} />
-          </Link>
-          <Link
+          </TransitionLink>
+          <TransitionLink
             href="/work"
+            transitionLabel="Work"
             className="inline-flex min-h-11 items-center gap-2 rounded-full border border-line bg-surface-1 px-6 py-3 font-mono text-sm text-text"
           >
             <span>Explore work</span>
-          </Link>
+          </TransitionLink>
         </div>
       </section>
     </div>

@@ -1,8 +1,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import Image from 'next/image';
-import Link from 'next/link';
 import type { MediaAsset, Project } from '@/content/schemas';
+import { TransitionLink } from '@/components/motion/TransitionLink';
+import { Reveal } from '@/components/motion/Reveal';
 import { Tag } from '@/components/ui/Tag';
 import { Icon } from '@/components/ui/Icon';
 
@@ -10,9 +11,13 @@ export function CaseHero({ project }: { project: Project }) {
   return (
     <header className="space-y-8 border-b border-line pb-12">
       <div className="flex flex-wrap items-center gap-3 font-mono text-xs tracking-[0.04em] text-text-dim uppercase">
-        <Link href="/work" className="transition-colors hover:text-accent">
+        <TransitionLink
+          href="/work"
+          transitionLabel="Work"
+          className="transition-colors hover:text-accent"
+        >
           &larr; All work
-        </Link>
+        </TransitionLink>
         <span aria-hidden="true">/</span>
         <span>Case {String(project.order).padStart(2, '0')}</span>
         <span aria-hidden="true">/</span>
@@ -134,22 +139,24 @@ export function CaseMedia({
   }
 
   return (
-    <figure className="overflow-hidden rounded-[var(--r-md)] border border-line bg-surface-1">
-      <div className="relative aspect-[16/10] w-full">
-        <Image
-          src={media.src}
-          alt={media.alt}
-          width={media.width}
-          height={media.height}
-          priority={priority}
-          fetchPriority={priority ? 'high' : undefined}
-          placeholder={media.blurDataURL ? 'blur' : 'empty'}
-          blurDataURL={media.blurDataURL}
-          sizes="(max-width: 768px) 94vw, (max-width: 1440px) 88vw, 1440px"
-          className="h-full w-full object-cover"
-        />
-      </div>
-    </figure>
+    <Reveal variant="mask">
+      <figure className="overflow-hidden rounded-[var(--r-md)] border border-line bg-surface-1">
+        <div className="relative aspect-[16/10] w-full">
+          <Image
+            src={media.src}
+            alt={media.alt}
+            width={media.width}
+            height={media.height}
+            priority={priority}
+            fetchPriority={priority ? 'high' : undefined}
+            placeholder={media.blurDataURL ? 'blur' : 'empty'}
+            blurDataURL={media.blurDataURL}
+            sizes="(max-width: 768px) 94vw, (max-width: 1440px) 88vw, 1440px"
+            className="h-full w-full object-cover"
+          />
+        </div>
+      </figure>
+    </Reveal>
   );
 }
 
@@ -216,8 +223,9 @@ export function NextProject({ project }: { project: Project }) {
   return (
     <section className="pt-16">
       <p className="font-mono text-xs tracking-[0.04em] text-text-dim uppercase">Next case study</p>
-      <Link
+      <TransitionLink
         href={`/work/${project.slug}`}
+        transitionLabel={`Case ${String(project.order).padStart(2, '0')}`}
         className="group mt-4 flex flex-wrap items-center justify-between gap-4 rounded-[var(--r-md)] border border-line bg-surface-1 p-8 transition-colors hover:border-accent/60"
       >
         <div>
@@ -231,7 +239,7 @@ export function NextProject({ project }: { project: Project }) {
           size={28}
           className="text-text-dim transition-transform group-hover:translate-x-1 group-hover:text-accent"
         />
-      </Link>
+      </TransitionLink>
     </section>
   );
 }

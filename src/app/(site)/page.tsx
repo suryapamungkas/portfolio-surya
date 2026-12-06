@@ -1,10 +1,11 @@
-import Link from 'next/link';
 import { siteConfig } from '@/content/site.config';
 import { featuredProjects, projects } from '@/content/projects';
 import { certifications } from '@/content/certifications';
 import { labItems } from '@/content/lab';
 import { getCoverAvailability } from '@/lib/work/cover-status';
 import { ProjectList } from '@/components/work/ProjectList';
+import { TransitionLink } from '@/components/motion/TransitionLink';
+import { Reveal } from '@/components/motion/Reveal';
 import { Tag } from '@/components/ui/Tag';
 import { Icon } from '@/components/ui/Icon';
 import { CopyEmailButton } from '@/components/layout/CopyEmailButton';
@@ -64,29 +65,35 @@ export default function HomePage() {
           </div>
 
           <div className="my-auto py-12">
-            <h1
-              tabIndex={-1}
-              className="font-display text-[var(--fs-display)] leading-[0.9] tracking-[-0.03em] text-text outline-none"
-            >
-              Surya <em className="italic text-accent">Pamungkas</em>
-            </h1>
-            <p className="mt-8 max-w-[46ch] text-xl leading-snug text-text sm:text-2xl">
-              {siteConfig.heroStatement}
-            </p>
+            <Reveal variant="lines">
+              <h1
+                tabIndex={-1}
+                className="font-display text-[var(--fs-display)] leading-[0.9] tracking-[-0.03em] text-text outline-none"
+              >
+                Surya <em className="italic text-accent">Pamungkas</em>
+              </h1>
+            </Reveal>
+            <Reveal variant="fade" delay={0.12}>
+              <p className="mt-8 max-w-[46ch] text-xl leading-snug text-text sm:text-2xl">
+                {siteConfig.heroStatement}
+              </p>
+            </Reveal>
             <div className="mt-10 flex flex-wrap items-center gap-4">
-              <Link
+              <TransitionLink
                 href="/work"
+                transitionLabel="Work"
                 className="inline-flex min-h-12 items-center gap-2.5 rounded-full bg-accent px-6 py-3 font-mono text-sm font-medium text-accent-ink transition-transform hover:scale-[1.02]"
               >
                 <span>See selected work</span>
                 <Icon name="arrow-right" size={16} />
-              </Link>
-              <Link
+              </TransitionLink>
+              <TransitionLink
                 href="/contact"
+                transitionLabel="Contact"
                 className="inline-flex min-h-12 items-center gap-2.5 rounded-full border border-line bg-surface-1 px-6 py-3 font-mono text-sm text-text transition-colors hover:border-accent/60 hover:text-accent"
               >
                 <span>Get in touch</span>
-              </Link>
+              </TransitionLink>
             </div>
           </div>
 
@@ -104,9 +111,11 @@ export default function HomePage() {
             <p className="font-mono text-xs tracking-[0.04em] text-accent uppercase lg:col-span-3">
               Positioning
             </p>
-            <p className="font-display text-[var(--fs-h2)] leading-[1.15] text-text lg:col-span-9">
-              {siteConfig.introStatement}
-            </p>
+            <Reveal variant="scrub-words" className="lg:col-span-9">
+              <p className="font-display text-[var(--fs-h2)] leading-[1.15] text-text">
+                {siteConfig.introStatement}
+              </p>
+            </Reveal>
           </div>
         </div>
       </section>
@@ -123,13 +132,14 @@ export default function HomePage() {
                 Recent <em className="italic text-accent">systems</em>
               </h2>
             </div>
-            <Link
+            <TransitionLink
               href="/work"
+              transitionLabel="Work"
               className="inline-flex min-h-11 items-center gap-2 rounded-full border border-line bg-surface-1 px-5 py-2.5 font-mono text-xs text-text transition-colors hover:border-accent/60 hover:text-accent"
             >
               <span>All work ({projects.length})</span>
               <Icon name="arrow-right" size={14} />
-            </Link>
+            </TransitionLink>
           </div>
 
           <ProjectList projects={featuredProjects} coverAvailability={coverAvailability} />
@@ -174,13 +184,13 @@ export default function HomePage() {
                   <ul role="list" className="mt-2 space-y-1.5">
                     {cap.proof.map((item) => (
                       <li key={item.href}>
-                        <Link
+                        <TransitionLink
                           href={item.href}
                           className="inline-flex items-center gap-1.5 font-mono text-xs text-text underline decoration-line underline-offset-4 hover:text-accent hover:decoration-accent"
                         >
                           <span>{item.label}</span>
                           <Icon name="arrow-up-right" size={12} />
-                        </Link>
+                        </TransitionLink>
                       </li>
                     ))}
                   </ul>
@@ -289,13 +299,14 @@ export default function HomePage() {
                 Signal Field uniforms live.
               </p>
               <div className="pt-2">
-                <Link
+                <TransitionLink
                   href="/lab"
+                  transitionLabel="Lab"
                   className="inline-flex min-h-11 items-center gap-2 rounded-full bg-accent px-5 py-2.5 font-mono text-xs font-medium text-accent-ink"
                 >
                   <span>Open the Lab ({labItems.length} experiments)</span>
                   <Icon name="arrow-right" size={15} />
-                </Link>
+                </TransitionLink>
               </div>
             </div>
 
@@ -320,13 +331,14 @@ export default function HomePage() {
             Let&apos;s build something clear and <em className="italic text-accent">reliable</em>.
           </h2>
           <div className="flex flex-wrap items-center gap-4 pt-2">
-            <Link
+            <TransitionLink
               href="/contact"
+              transitionLabel="Contact"
               className="inline-flex min-h-12 items-center gap-2 rounded-full bg-accent px-6 py-3 font-mono text-sm font-medium text-accent-ink"
             >
               <span>Go to contact form</span>
               <Icon name="arrow-right" size={16} />
-            </Link>
+            </TransitionLink>
             <CopyEmailButton />
           </div>
         </div>

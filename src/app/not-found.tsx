@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import { TransitionLink } from '@/components/motion/TransitionLink';
 import { Icon } from '@/components/ui/Icon';
 
 export default function NotFound() {
@@ -18,19 +18,21 @@ export default function NotFound() {
         the full work index.
       </p>
       <div className="mt-10 flex flex-wrap gap-4">
-        <Link
+        <TransitionLink
           href="/"
+          transitionLabel="Home"
           className="inline-flex min-h-11 items-center gap-2 rounded-full bg-accent px-6 py-3 font-mono text-sm font-medium text-accent-ink"
         >
           <span>Return home</span>
           <Icon name="arrow-right" size={16} />
-        </Link>
-        <Link
+        </TransitionLink>
+        <TransitionLink
           href="/work"
+          transitionLabel="Work"
           className="inline-flex min-h-11 items-center gap-2 rounded-full border border-line bg-surface-1 px-6 py-3 font-mono text-sm text-text hover:border-accent/60"
         >
           <span>Browse work</span>
-        </Link>
+        </TransitionLink>
       </div>
     </section>
   );

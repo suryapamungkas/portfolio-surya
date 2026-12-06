@@ -1,10 +1,12 @@
 'use client';
 
-import Link from 'next/link';
+import { useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { cn } from '@/lib/utils/cn';
 import { siteConfig } from '@/content/site.config';
 import { Icon } from '@/components/ui/Icon';
+import { useMotion } from '@/components/motion/MotionProvider';
+import { TransitionLink } from '@/components/motion/TransitionLink';
 
 const NAV_ITEMS = [
   { href: '/work', label: 'Work' },
@@ -20,19 +22,78 @@ interface HeaderProps {
 }
 
 /**
- * Global sticky header with single semantic primary navigation list (no duplicate DOM nav trees).
+ * Global sticky header with single semantic primary navigation list (no duplicate DOM nav trees)
+ * and directional scroll hide/show via transform (A16).
  */
 export function Header({ onOpenMenu, onOpenPalette, menuOpen = false }: HeaderProps) {
   const pathname = usePathname();
+  const { tier, reduced } = useMotion();
+  const headerRef = useRef<HTMLElement>(null);
+  const [hidden, setHidden] = useState(false);
+
+  useEffect(() => {
+    if (tier === 'C' || reduced) {
+      return;
+    }
+
+    let lastY = window.scrollY;
+    let focusInside = false;
+
+    const onScroll = () => {
+      const currentY = window.scrollY;
+      const delta = currentY - lastY;
+
+      if (currentY <= 64 || focusInside || menuOpen) {
+        setHidden(false);
+        lastY = currentY;
+        return;
+      }
+
+      if (Math.abs(delta) >= 8) {
+        setHidden(delta > 0);
+        lastY = currentY;
+      }
+    };
+
+    const headerEl = headerRef.current;
+    const onFocusIn = () => {
+      focusInside = true;
+      setHidden(false);
+    };
+    const onFocusOut = (e: FocusEvent) => {
+      if (headerEl && e.relatedTarget instanceof Node && headerEl.contains(e.relatedTarget)) {
+        return;
+      }
+      focusInside = false;
+    };
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    headerEl?.addEventListener('focusin', onFocusIn);
+    headerEl?.addEventListener('focusout', onFocusOut);
+
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      headerEl?.removeEventListener('focusin', onFocusIn);
+      headerEl?.removeEventListener('focusout', onFocusOut);
+    };
+  }, [menuOpen, reduced, tier]);
+
+  const shouldHide = hidden && tier !== 'C' && !reduced && !menuOpen;
 
   return (
     <header
+      ref={headerRef}
       id="site-header"
-      className="sticky top-0 z-[var(--z-header)] border-b border-line bg-bg/90 backdrop-blur-sm"
+      data-has-menu={onOpenMenu ? 'true' : undefined}
+      className={cn(
+        'sticky top-0 z-[var(--z-header)] border-b border-line bg-bg/90 backdrop-blur-sm transition-transform duration-300 ease-[var(--ease-out-expo)]',
+        shouldHide ? '-translate-y-full' : 'translate-y-0',
+      )}
     >
       <div className="mx-auto flex max-w-[var(--container)] flex-wrap items-center justify-between gap-4 px-[var(--gutter)] py-3.5">
-        <Link
+        <TransitionLink
           href="/"
+          transitionLabel="Home"
           aria-label={`${siteConfig.name} — home`}
           className="inline-flex min-h-11 items-center gap-3 font-mono text-sm tracking-[0.04em] text-text transition-colors hover:text-accent"
         >
@@ -55,17 +116,10 @@ export function Header({ onOpenMenu, onOpenPalette, menuOpen = false }: HeaderPr
             <circle cx="51" cy="46" r="4.5" fill="#c8ff4a" />
           </svg>
           <span className="hidden sm:inline">{siteConfig.name}</span>
-        </Link>
+        </TransitionLink>
 
         <nav aria-label="Primary" className="flex items-center gap-2 sm:gap-4">
-          <ul
-            role="list"
-            className={cn(
-              'flex flex-wrap items-center gap-1 sm:gap-2',
-              // When JS is active, narrow screens use the Menu trigger; without JS all links remain reachable
-              'html-js-collapse',
-            )}
-          >
+          <ul role="list" className="html-js-collapse flex flex-wrap items-center gap-1 sm:gap-2">
             {NAV_ITEMS.map((item) => {
               const isCurrent =
                 item.href === '/work'
@@ -73,8 +127,9 @@ export function Header({ onOpenMenu, onOpenPalette, menuOpen = false }: HeaderPr
                   : pathname === item.href;
               return (
                 <li key={item.href}>
-                  <Link
+                  <TransitionLink
                     href={item.href}
+                    transitionLabel={item.label}
                     aria-current={isCurrent ? 'page' : undefined}
                     className={cn(
                       'inline-flex min-h-11 items-center gap-2 rounded-full px-3.5 py-2 font-mono text-[var(--fs-mono)] tracking-[0.02em] transition-colors',
@@ -94,7 +149,7 @@ export function Header({ onOpenMenu, onOpenPalette, menuOpen = false }: HeaderPr
                         </span>
                       </span>
                     </span>
-                  </Link>
+                  </TransitionLink>
                 </li>
               );
             })}

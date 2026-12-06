@@ -1,6 +1,7 @@
-import Link from 'next/link';
 import { getBuildMeta, siteConfig } from '@/content/site.config';
+import { TransitionLink } from '@/components/motion/TransitionLink';
 import { CopyEmailButton } from './CopyEmailButton';
+import { ReduceMotionButton } from './ReduceMotionButton';
 import { Icon } from '@/components/ui/Icon';
 
 /**
@@ -21,13 +22,14 @@ export function Footer() {
               Have a product or AI system to <em className="italic text-accent">build</em>?
             </h2>
             <div className="flex flex-wrap items-center gap-4 pt-2">
-              <Link
+              <TransitionLink
                 href="/contact"
+                transitionLabel="Contact"
                 className="inline-flex min-h-11 items-center gap-2.5 rounded-full bg-accent px-6 py-3 font-mono text-sm font-medium text-accent-ink transition-transform hover:scale-[1.02]"
               >
                 <span>Start a conversation</span>
                 <Icon name="arrow-right" size={16} />
-              </Link>
+              </TransitionLink>
               <CopyEmailButton />
               {siteConfig.hasResumePdf ? (
                 <a
@@ -73,7 +75,10 @@ export function Footer() {
             &copy; {year} {siteConfig.name} &middot; Last updated {updated} &middot; Built with
             Next.js
           </p>
-          <p>{siteConfig.role}</p>
+          <div className="flex flex-wrap items-center gap-4">
+            <ReduceMotionButton />
+            <p>{siteConfig.role}</p>
+          </div>
         </div>
       </div>
     </footer>

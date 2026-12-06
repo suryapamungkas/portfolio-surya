@@ -1,8 +1,8 @@
 'use client';
 
-import Link from 'next/link';
 import Image from 'next/image';
 import type { Project } from '@/content/schemas';
+import { TransitionLink } from '@/components/motion/TransitionLink';
 import { Icon } from '@/components/ui/Icon';
 import { Tag } from '@/components/ui/Tag';
 
@@ -35,8 +35,9 @@ export function ProjectRow({
       hidden={hidden}
       className="border-b border-line first:border-t"
     >
-      <Link
+      <TransitionLink
         href={`/work/${project.slug}`}
+        transitionLabel={`Case ${String(project.order).padStart(2, '0')}`}
         onMouseEnter={(e) => onInspect?.(project, e.currentTarget)}
         onMouseLeave={() => onLeave?.()}
         onFocus={(e) => onInspect?.(project, e.currentTarget)}
@@ -89,7 +90,7 @@ export function ProjectRow({
             </div>
           )}
         </div>
-      </Link>
+      </TransitionLink>
     </li>
   );
 }
