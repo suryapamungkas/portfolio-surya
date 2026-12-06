@@ -73,7 +73,7 @@ export default function AboutPage() {
           <p className="font-mono text-xs tracking-[0.04em] text-accent uppercase">About</p>
           <h1
             tabIndex={-1}
-            className="font-display text-[var(--fs-h1)] leading-[0.95] text-text outline-none"
+            className="font-display text-[length:var(--fs-h1)] leading-[0.95] text-text outline-none"
           >
             {siteConfig.name}
           </h1>
@@ -124,7 +124,7 @@ export default function AboutPage() {
       <section className="grid gap-8 border-b border-line pb-16 lg:grid-cols-12">
         <div className="lg:col-span-4">
           <p className="font-mono text-xs text-accent uppercase">Activity</p>
-          <h2 className="mt-2 font-display text-[var(--fs-h3)] text-text">Builds by year</h2>
+          <h2 className="mt-2 font-display text-[length:var(--fs-h3)] text-text">Builds by year</h2>
         </div>
         <div className="grid gap-4 sm:grid-cols-2 lg:col-span-8">
           {countsByYear.map(([year, count]) => (
@@ -145,7 +145,9 @@ export default function AboutPage() {
       <section className="grid gap-8 border-b border-line pb-16 lg:grid-cols-12">
         <div className="lg:col-span-4">
           <p className="font-mono text-xs text-accent uppercase">Capabilities</p>
-          <h2 className="mt-2 font-display text-[var(--fs-h3)] text-text">Technical stack</h2>
+          <h2 className="mt-2 font-display text-[length:var(--fs-h3)] text-text">
+            Technical stack
+          </h2>
         </div>
         <div className="grid gap-6 sm:grid-cols-2 lg:col-span-8">
           {SKILL_GROUPS.map((group) => (
@@ -170,7 +172,7 @@ export default function AboutPage() {
         <section className="grid gap-8 border-b border-line pb-16 lg:grid-cols-12">
           <div className="lg:col-span-4">
             <p className="font-mono text-xs text-accent uppercase">Timeline</p>
-            <h2 className="mt-2 font-display text-[var(--fs-h3)] text-text">
+            <h2 className="mt-2 font-display text-[length:var(--fs-h3)] text-text">
               Experience &amp; Research
             </h2>
           </div>
@@ -194,7 +196,9 @@ export default function AboutPage() {
         <section className="grid gap-8 border-b border-line pb-16 lg:grid-cols-12">
           <div className="lg:col-span-4">
             <p className="font-mono text-xs text-accent uppercase">Credentials</p>
-            <h2 className="mt-2 font-display text-[var(--fs-h3)] text-text">Certifications</h2>
+            <h2 className="mt-2 font-display text-[length:var(--fs-h3)] text-text">
+              Certifications
+            </h2>
           </div>
           <ul role="list" className="space-y-4 lg:col-span-8">
             {certifications.map((cert) => (
@@ -224,7 +228,7 @@ export default function AboutPage() {
 
       <section className="flex flex-wrap items-center justify-between gap-6">
         <div>
-          <h2 className="font-display text-[var(--fs-h2)] text-text">
+          <h2 className="font-display text-[length:var(--fs-h2)] text-text">
             Want to review a build or talk?
           </h2>
           <p className="mt-2 text-text-dim">

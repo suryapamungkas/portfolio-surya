@@ -132,7 +132,7 @@ export function Header({ onOpenMenu, onOpenPalette, menuOpen = false }: HeaderPr
                     transitionLabel={item.label}
                     aria-current={isCurrent ? 'page' : undefined}
                     className={cn(
-                      'inline-flex min-h-11 items-center gap-2 rounded-full px-3.5 py-2 font-mono text-[var(--fs-mono)] tracking-[0.02em] transition-colors',
+                      'inline-flex min-h-11 items-center gap-2 rounded-full px-3.5 py-2 font-mono text-[length:var(--fs-mono)] tracking-[0.02em] transition-colors',
                       isCurrent
                         ? 'border border-accent/40 bg-surface-1 text-accent'
                         : 'text-text-dim hover:text-text',

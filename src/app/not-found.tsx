@@ -12,7 +12,7 @@ export default function NotFound() {
         </p>
         <h1
           tabIndex={-1}
-          className="mt-4 font-display text-[var(--fs-h1)] leading-none text-text outline-none"
+          className="mt-4 font-display text-[length:var(--fs-h1)] leading-none text-text outline-none"
         >
           This route does not <em className="italic text-accent">exist</em>.
         </h1>

@@ -66,7 +66,7 @@ export default async function CaseStudyPage({ params }: { params: Promise<{ slug
         <section className="grid gap-6 border-b border-line py-12 lg:grid-cols-12">
           <div className="lg:col-span-4">
             <p className="font-mono text-xs text-accent">04</p>
-            <h2 className="mt-2 font-display text-[var(--fs-h3)] leading-tight text-text">
+            <h2 className="mt-2 font-display text-[length:var(--fs-h3)] leading-tight text-text">
               Key decisions
             </h2>
           </div>

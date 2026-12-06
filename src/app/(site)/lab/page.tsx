@@ -17,7 +17,7 @@ export default function LabPage() {
         <p className="font-mono text-xs tracking-[0.04em] text-accent uppercase">Experiments</p>
         <h1
           tabIndex={-1}
-          className="font-display text-[var(--fs-h1)] leading-none text-text outline-none"
+          className="font-display text-[length:var(--fs-h1)] leading-none text-text outline-none"
         >
           Interactive <em className="italic text-accent">Lab</em>
         </h1>

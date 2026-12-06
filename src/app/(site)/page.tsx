@@ -77,7 +77,7 @@ export default function HomePage() {
         <SignalFieldLazy />
         <div className="relative z-10 mx-auto flex min-h-[calc(88svh-4.5rem)] max-w-[var(--container)] flex-col justify-between px-[var(--gutter)] py-14 sm:py-20">
           <div className="flex flex-wrap items-center justify-between gap-4">
-            <p className="font-mono text-[var(--fs-mono)] tracking-[0.04em] text-text-dim uppercase">
+            <p className="font-mono text-[length:var(--fs-mono)] tracking-[0.04em] text-text-dim uppercase">
               {siteConfig.name} &mdash; {siteConfig.role}
             </p>
             {siteConfig.availability ? (
@@ -91,7 +91,7 @@ export default function HomePage() {
             <Reveal variant="lines">
               <h1
                 tabIndex={-1}
-                className="font-display text-[var(--fs-display)] leading-[0.9] tracking-[-0.03em] text-text outline-none"
+                className="font-display text-[length:var(--fs-display)] leading-[0.9] tracking-[-0.03em] text-text outline-none"
               >
                 Surya <em className="italic text-accent">Pamungkas</em>
               </h1>
@@ -129,7 +129,7 @@ export default function HomePage() {
               Positioning
             </p>
             <Reveal variant="scrub-words" className="lg:col-span-9">
-              <p className="font-display text-[var(--fs-h2)] leading-[1.15] text-text">
+              <p className="font-display text-[length:var(--fs-h2)] leading-[1.15] text-text">
                 {siteConfig.introStatement}
               </p>
             </Reveal>
@@ -145,7 +145,7 @@ export default function HomePage() {
               <p className="font-mono text-xs tracking-[0.04em] text-accent uppercase">
                 Selected work
               </p>
-              <h2 className="mt-2 font-display text-[var(--fs-h1)] leading-none text-text">
+              <h2 className="mt-2 font-display text-[length:var(--fs-h1)] leading-none text-text">
                 Recent <em className="italic text-accent">systems</em>
               </h2>
             </div>
@@ -170,7 +170,7 @@ export default function HomePage() {
             <p className="font-mono text-xs tracking-[0.04em] text-accent uppercase">
               Capabilities
             </p>
-            <h2 className="mt-2 font-display text-[var(--fs-h2)] leading-tight text-text">
+            <h2 className="mt-2 font-display text-[length:var(--fs-h2)] leading-tight text-text">
               Where structure meets <em className="italic text-accent">inference</em>
             </h2>
           </div>
@@ -224,7 +224,7 @@ export default function HomePage() {
           <div className="space-y-10">
             <div>
               <p className="font-mono text-xs tracking-[0.04em] text-accent uppercase">Process</p>
-              <h2 className="mt-2 font-display text-[var(--fs-h2)] leading-tight text-text">
+              <h2 className="mt-2 font-display text-[length:var(--fs-h2)] leading-tight text-text">
                 How builds go from brief to <em className="italic text-accent">production</em>
               </h2>
             </div>
@@ -308,7 +308,7 @@ export default function HomePage() {
               <p className="font-mono text-xs tracking-[0.04em] text-accent uppercase">
                 Interactive Lab
               </p>
-              <h2 className="font-display text-[var(--fs-h2)] leading-tight text-text">
+              <h2 className="font-display text-[length:var(--fs-h2)] leading-tight text-text">
                 Inspect the math and shaders <em className="italic text-accent">directly</em>
               </h2>
               <p className="max-w-[55ch] text-base text-text-dim">
@@ -344,7 +344,7 @@ export default function HomePage() {
       <section data-section="cta" className="py-[var(--section-y)]">
         <div className="mx-auto max-w-[var(--container)] space-y-6 px-[var(--gutter)]">
           <p className="font-mono text-xs tracking-[0.04em] text-accent uppercase">Contact</p>
-          <h2 className="max-w-3xl font-display text-[var(--fs-h1)] leading-[0.98] text-text">
+          <h2 className="max-w-3xl font-display text-[length:var(--fs-h1)] leading-[0.98] text-text">
             Let&apos;s build something clear and <em className="italic text-accent">reliable</em>.
           </h2>
           <div className="flex flex-wrap items-center gap-4 pt-2">

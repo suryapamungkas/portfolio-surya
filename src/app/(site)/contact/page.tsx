@@ -18,7 +18,7 @@ export default function ContactPage() {
         <p className="font-mono text-xs tracking-[0.04em] text-accent uppercase">Contact</p>
         <h1
           tabIndex={-1}
-          className="font-display text-[var(--fs-h1)] leading-none text-text outline-none"
+          className="font-display text-[length:var(--fs-h1)] leading-none text-text outline-none"
         >
           Let&apos;s <em className="italic text-accent">talk</em>
         </h1>

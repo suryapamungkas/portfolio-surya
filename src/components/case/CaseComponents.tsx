@@ -29,7 +29,7 @@ export function CaseHero({ project }: { project: Project }) {
       <div className="space-y-5">
         <h1
           tabIndex={-1}
-          className="font-display text-[var(--fs-h1)] leading-[0.98] tracking-[-0.02em] text-text outline-none"
+          className="font-display text-[length:var(--fs-h1)] leading-[0.98] tracking-[-0.02em] text-text outline-none"
         >
           {project.title}
         </h1>
@@ -176,7 +176,9 @@ export function CaseSection({
       <div className="lg:col-span-4">
         <div className="lg:sticky lg:top-24">
           <p className="font-mono text-xs text-accent tabular-nums">{index}</p>
-          <h2 className="mt-2 font-display text-[var(--fs-h3)] leading-tight text-text">{label}</h2>
+          <h2 className="mt-2 font-display text-[length:var(--fs-h3)] leading-tight text-text">
+            {label}
+          </h2>
         </div>
       </div>
       <div className="lg:col-span-8">
@@ -191,7 +193,7 @@ export function CaseMetrics({ metrics }: { metrics: NonNullable<Project['metrics
     <section className="grid gap-6 border-b border-line py-12 lg:grid-cols-12">
       <div className="lg:col-span-4">
         <p className="font-mono text-xs text-accent">VERIFIED FIGURES</p>
-        <h2 className="mt-2 font-display text-[var(--fs-h3)] leading-tight text-text">
+        <h2 className="mt-2 font-display text-[length:var(--fs-h3)] leading-tight text-text">
           Documented metrics
         </h2>
       </div>
@@ -238,7 +240,7 @@ export function NextProject({ project }: { project: Project }) {
           className="pointer-events-none absolute inset-x-0 bottom-0 h-0.5 origin-left scale-x-0 bg-accent transition-transform duration-500 ease-[var(--ease-out-expo)] group-hover:scale-x-100"
         />
         <div>
-          <h2 className="font-display text-[var(--fs-h2)] leading-none text-text transition-colors group-hover:text-accent">
+          <h2 className="font-display text-[length:var(--fs-h2)] leading-none text-text transition-colors group-hover:text-accent">
             {project.title}
           </h2>
           <p className="mt-3 max-w-[60ch] text-sm text-text-dim">{project.summary}</p>

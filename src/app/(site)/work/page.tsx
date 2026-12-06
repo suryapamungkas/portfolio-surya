@@ -21,7 +21,7 @@ export default function WorkPage() {
         <div className="flex flex-wrap items-baseline justify-between gap-4">
           <h1
             tabIndex={-1}
-            className="font-display text-[var(--fs-h1)] leading-none text-text outline-none"
+            className="font-display text-[length:var(--fs-h1)] leading-none text-text outline-none"
           >
             Selected <em className="italic text-accent">work</em>
           </h1>

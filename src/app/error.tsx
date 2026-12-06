@@ -10,7 +10,10 @@ export default function ErrorPage({ reset }: ErrorPageProps) {
   return (
     <section className="mx-auto flex min-h-[60svh] max-w-[var(--container)] flex-col justify-center px-[var(--gutter)] py-24">
       <p className="font-mono text-xs tracking-[0.04em] text-danger uppercase">Runtime fallback</p>
-      <h1 tabIndex={-1} className="mt-4 font-display text-[var(--fs-h2)] leading-tight text-text">
+      <h1
+        tabIndex={-1}
+        className="mt-4 font-display text-[length:var(--fs-h2)] leading-tight text-text"
+      >
         Something interrupted this view.
       </h1>
       <p className="mt-4 max-w-[55ch] text-text-dim">
