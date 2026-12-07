@@ -58,8 +58,8 @@ export const siteConfig = {
     },
     {
       label: 'Instagram',
-      handle: '@lionelehe',
-      href: 'https://www.instagram.com/lionelehe',
+      handle: '@suryauii',
+      href: 'https://www.instagram.com/suryauii',
       rel: 'me noopener noreferrer',
     },
   ] satisfies readonly SocialLink[],
