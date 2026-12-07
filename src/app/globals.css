@@ -10,8 +10,14 @@
   --color-text-dim: var(--c-text-dim);
   --color-accent: var(--c-accent);
   --color-accent-ink: var(--c-accent-ink);
+  --color-accent-deep: var(--c-light-accent);
+  --color-accent-text: var(--c-accent-text);
   --color-danger: var(--c-danger);
+  --color-danger-text: var(--c-danger-text);
   --color-focus: var(--c-focus);
+  --color-obsidian: var(--c-dark-bg);
+  --color-obsidian-soft: var(--c-dark-surface-1);
+  --color-alabaster: var(--c-light-bg);
   --font-display: var(--font-instrument-serif), 'Times New Roman', serif;
   --font-sans: var(--font-geist-sans), system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
@@ -19,15 +25,15 @@
 
 @layer base {
   html {
-    background-color: var(--c-bg);
+    background-color: var(--c-dark-bg);
     color: var(--c-text);
     font-family: var(--font-sans);
     scroll-padding-top: 5.5rem;
   }
 
   body {
-    background-color: var(--c-bg);
-    color: var(--c-text);
+    background-color: var(--c-light-bg);
+    color: var(--c-light-text);
     font-size: var(--fs-body);
     line-height: var(--lh-body);
     overflow-x: clip;
@@ -103,7 +109,7 @@ html[data-tier='C'] [data-reveal] {
 }
 
 html.boot:not(.motion-failed) #boot {
-  display: grid;
+  display: block;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -136,23 +142,23 @@ html.lenis body {
 
 /* Signal Field static grid + Tier B compositor drift */
 .signal-grid-bg {
-  background-color: var(--c-bg);
+  background-color: var(--c-dark-hero);
   background-image:
-    radial-gradient(circle at 75% 24%, rgb(200 255 74 / 0.08), transparent 45%),
-    radial-gradient(rgb(236 233 226 / 0.14) 1px, transparent 1px);
+    radial-gradient(circle at 72% 26%, rgb(200 255 74 / 0.1), transparent 44%),
+    radial-gradient(rgb(245 244 240 / 0.13) 1px, transparent 1px);
   background-size:
     100% 100%,
-    16px 16px;
+    18px 18px;
 }
 
 @keyframes signal-drift {
   0%,
   100% {
-    opacity: 0.55;
+    opacity: 0.65;
     transform: translate3d(0, 0, 0);
   }
   50% {
-    opacity: 0.9;
+    opacity: 0.95;
     transform: translate3d(8px, -6px, 0);
   }
 }
@@ -160,6 +166,133 @@ html.lenis body {
 @media (prefers-reduced-motion: no-preference) {
   html[data-tier='B'] .signal-grid-drift {
     animation: signal-drift 10s ease-in-out infinite;
+  }
+}
+
+@layer components {
+  /* Signature liquid-fill magnetic circular orb & pill buttons */
+  .liquid-btn {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    transition:
+      color 0.35s var(--ease-out-expo),
+      border-color 0.35s var(--ease-out-expo),
+      scale 150ms ease-out;
+  }
+
+  .liquid-btn:active {
+    scale: 0.97;
+  }
+
+  .liquid-btn::before {
+    content: '';
+    position: absolute;
+    inset: -12% -18%;
+    z-index: -1;
+    border-radius: 50%;
+    background-color: var(--liquid-fill, var(--c-accent));
+    transform: translate3d(0, 110%, 0) scale(0.95);
+    transition: transform 0.55s var(--ease-in-out-quart);
+  }
+
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .liquid-btn:hover::before,
+    .liquid-btn:focus-visible::before {
+      transform: translate3d(0, 0%, 0) scale(1.18);
+    }
+
+    .liquid-btn:hover,
+    .liquid-btn:focus-visible {
+      color: var(--liquid-hover-ink, var(--c-accent-ink)) !important;
+      border-color: var(--liquid-fill, var(--c-accent)) !important;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .liquid-btn::before {
+      display: none;
+    }
+  }
+
+  /* Floating corner menu orb spring reveal (MWG natural-interactions: inline linear() preceded by ease-out) */
+  .floating-orb-trigger {
+    opacity: 0;
+    pointer-events: none;
+    transform: scale(0.4);
+    transition:
+      opacity 180ms ease-out,
+      transform 300ms ease-out;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .floating-orb-trigger {
+      transition:
+        opacity 180ms ease-out,
+        transform 420ms linear(0, 0.42 14%, 1.07 38%, 0.97 62%, 1.01 82%, 1);
+    }
+  }
+
+  .floating-orb-trigger[data-visible='true'] {
+    opacity: 1;
+    pointer-events: auto;
+    transform: scale(1);
+  }
+
+  /* Scroll-driven curved footer dome flattening (MWG scroll-entry-exit-effects: @supports + declaration order) */
+  .footer-curve-shell {
+    position: relative;
+    height: clamp(4.5rem, 8.5vw, 8rem);
+    overflow: hidden;
+    background-color: var(--c-dark-bg);
+  }
+
+  .footer-curve-dome {
+    position: absolute;
+    left: -12%;
+    top: 0;
+    width: 124%;
+    height: 100%;
+    border-radius: 0 0 50% 50% / 0 0 100% 100%;
+    background-color: var(--c-light-bg);
+    box-shadow: 0 28px 56px rgb(0 0 0 / 0.42);
+    transform-origin: 50% 0%;
+    transform: scaleY(1);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    @supports ((animation-timeline: view()) and (animation-range: entry)) {
+      @keyframes flatten-footer-dome {
+        from {
+          transform: scaleY(1);
+        }
+        to {
+          transform: scaleY(0.18);
+        }
+      }
+
+      .footer-curve-dome {
+        animation: flatten-footer-dome auto linear both;
+        animation-timeline: view();
+        animation-range: entry 0% exit 90%;
+      }
+    }
+  }
+}
+
+/* Subtle globe spin for Surabaya location pill */
+@keyframes slow-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .globe-spin {
+    animation: slow-spin 14s linear infinite;
   }
 }
 
@@ -177,11 +310,11 @@ html.lenis body {
   display: block;
 }
 
-/* Brand-consistent range slider (MWG slider) */
+/* Brand-consistent range slider (MWG slider — separate vendor pseudo-element blocks) */
 .signal-slider {
   --slider-track-size: 0.35rem;
   --slider-thumb-size: 1.125rem;
-  --slider-track-color: rgb(236 233 226 / 0.2);
+  --slider-track-color: rgb(245 244 240 / 0.22);
   --slider-fill-color: var(--c-accent);
   --slider-thumb-color: var(--c-accent);
   --slider-progress: 50%;
@@ -212,7 +345,7 @@ html.lenis body {
   block-size: var(--slider-thumb-size);
   margin-block-start: calc((var(--slider-track-size) - var(--slider-thumb-size)) / 2);
   border-radius: 50%;
-  border: 2px solid var(--c-bg);
+  border: 2px solid var(--c-dark-bg);
   background: var(--slider-thumb-color);
 }
 
@@ -232,12 +365,12 @@ html.lenis body {
   inline-size: var(--slider-thumb-size);
   block-size: var(--slider-thumb-size);
   border-radius: 50%;
-  border: 2px solid var(--c-bg);
+  border: 2px solid var(--c-dark-bg);
   background: var(--slider-thumb-color);
 }
 
 .signal-slider:focus-visible {
-  outline: 2px solid var(--c-focus);
+  outline: 2px solid var(--c-accent);
   outline-offset: 4px;
 }
 
@@ -302,5 +435,16 @@ html[data-tier='C'] .text-roll-track {
   .marquee-root:focus-within .marquee-track,
   .marquee-root[data-paused='true'] .marquee-track {
     animation-play-state: paused;
+  }
+}
+
+/* Forced Colors Mode support (MWG color guide) */
+@media (forced-colors: active) {
+  .liquid-btn,
+  .floating-orb-trigger {
+    border: 2px solid ButtonText !important;
+  }
+  :focus-visible {
+    outline: 2px solid Highlight !important;
   }
 }

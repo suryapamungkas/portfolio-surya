@@ -32,7 +32,7 @@ export interface TransitionContextValue {
 const TransitionContext = createContext<TransitionContextValue | null>(null);
 
 /**
- * Orchestrates the "Signal Wipe" page transition (§7.4) with a 3s failsafe,
+ * Orchestrates the Curved Signal Curtain page transition (§7.4) with a 3s failsafe,
  * short popstate fade, destination <h1> focus hand-off, and polite aria-live announcement.
  */
 export function TransitionProvider({ children }: { children: ReactNode }) {
@@ -42,6 +42,8 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
   const { scrollTo } = useSmoothScroll();
 
   const layerRef = useRef<HTMLDivElement>(null);
+  const topCurveRef = useRef<HTMLDivElement>(null);
+  const bottomCurveRef = useRef<HTMLDivElement>(null);
   const labelRef = useRef<HTMLSpanElement>(null);
   const gsapRef = useRef<typeof GsapType | null>(null);
   const machineRef = useRef(createInitialTransitionState());
@@ -78,13 +80,15 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
     if (gsapRef.current) {
       gsapRef.current.set(layer, {
         autoAlpha: 0,
-        clipPath: 'inset(100% 0% 0% 0%)',
+        yPercent: 118,
         pointerEvents: 'none',
       });
+      if (topCurveRef.current) gsapRef.current.set(topCurveRef.current, { scaleY: 0.05 });
+      if (bottomCurveRef.current) gsapRef.current.set(bottomCurveRef.current, { scaleY: 0.05 });
     } else {
       layer.style.opacity = '0';
       layer.style.visibility = 'hidden';
-      layer.style.clipPath = 'inset(100% 0% 0% 0%)';
+      layer.style.transform = 'translate3d(0, 118%, 0)';
       layer.style.pointerEvents = 'none';
     }
   }, []);
@@ -123,16 +127,38 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
       return;
     }
 
-    activeTweenRef.current = gsap.to(layer, {
-      clipPath: 'inset(0% 0% 100% 0%)',
-      duration: MOTION_DURATIONS.wipeReveal,
-      ease: MOTION_EASES.inOutQuart,
+    const tl = gsap.timeline({
       onComplete: () => {
         resetOverlayImmediate();
         machineRef.current = createInitialTransitionState();
         focusAndAnnounceDestination();
       },
     });
+
+    if (bottomCurveRef.current) {
+      gsap.set(bottomCurveRef.current, { scaleY: 1 });
+      tl.to(
+        bottomCurveRef.current,
+        {
+          scaleY: 0.05,
+          duration: MOTION_DURATIONS.wipeReveal * 0.9,
+          ease: MOTION_EASES.inOutQuart,
+        },
+        0,
+      );
+    }
+
+    tl.to(
+      layer,
+      {
+        yPercent: -118,
+        duration: MOTION_DURATIONS.wipeReveal,
+        ease: MOTION_EASES.inOutQuart,
+      },
+      0,
+    );
+
+    activeTweenRef.current = tl;
   }, [clearFailsafe, focusAndAnnounceDestination, reduced, resetOverlayImmediate, scrollTo, tier]);
 
   useLayoutEffect(() => {
@@ -149,7 +175,7 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
       if (main) {
         gsapRef.current.fromTo(
           main,
-          { opacity: 0.4 },
+          { opacity: 0.45 },
           {
             opacity: 1,
             duration: MOTION_DURATIONS.popstateFade,
@@ -213,7 +239,7 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
 
       const formattedLabel = formatDestinationLabel(href, explicitLabel);
       if (labelRef.current) {
-        labelRef.current.textContent = formattedLabel;
+        labelRef.current.textContent = formattedLabel.replace(/^→\s*/, '');
       }
 
       const gsap = gsapRef.current;
@@ -255,7 +281,7 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
 
       if (tier === 'B') {
         gsap.set(layer, {
-          clipPath: 'inset(0% 0% 0% 0%)',
+          yPercent: 0,
           autoAlpha: 0,
           pointerEvents: 'auto',
         });
@@ -275,14 +301,13 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
 
       gsap.set(layer, {
         autoAlpha: 1,
-        clipPath: 'inset(100% 0% 0% 0%)',
+        yPercent: 118,
         pointerEvents: 'auto',
       });
+      if (topCurveRef.current) gsap.set(topCurveRef.current, { scaleY: 1 });
+      if (bottomCurveRef.current) gsap.set(bottomCurveRef.current, { scaleY: 0.05 });
 
-      activeTweenRef.current = gsap.to(layer, {
-        clipPath: 'inset(0% 0% 0% 0%)',
-        duration: MOTION_DURATIONS.wipeCover,
-        ease: MOTION_EASES.inOutQuart,
+      const tl = gsap.timeline({
         onComplete: () => {
           machineRef.current.phase = 'navigating';
           startTransition(() => {
@@ -290,6 +315,30 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
           });
         },
       });
+
+      tl.to(
+        layer,
+        {
+          yPercent: 0,
+          duration: MOTION_DURATIONS.wipeCover,
+          ease: MOTION_EASES.inOutQuart,
+        },
+        0,
+      );
+
+      if (topCurveRef.current) {
+        tl.to(
+          topCurveRef.current,
+          {
+            scaleY: 0.05,
+            duration: MOTION_DURATIONS.wipeCover * 0.9,
+            ease: MOTION_EASES.inOutQuart,
+          },
+          0,
+        );
+      }
+
+      activeTweenRef.current = tl;
     },
     [clearFailsafe, pathname, reduced, router, runReveal, tier],
   );
@@ -308,12 +357,23 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
         ref={layerRef}
         aria-hidden="true"
         inert
-        className="pointer-events-none fixed inset-0 z-[var(--z-transition)] flex items-center justify-center border-y-2 border-accent bg-bg opacity-0"
+        data-surface="dark"
+        className="pointer-events-none fixed inset-0 z-[var(--z-transition)] flex items-center justify-center bg-[var(--c-dark-bg)] text-[var(--c-dark-text)] opacity-0 will-change-transform"
       >
-        <div className="flex items-center gap-3 font-mono text-sm tracking-[0.06em] text-text uppercase">
-          <span className="h-2 w-2 rounded-full bg-accent" />
-          <span ref={labelRef}>&rarr; Loading</span>
+        <div
+          ref={topCurveRef}
+          className="pointer-events-none absolute bottom-[99%] left-[-10%] h-[14vh] w-[120%] origin-bottom rounded-t-[50%] border-t-2 border-accent bg-[var(--c-dark-bg)]"
+        />
+
+        <div className="flex items-center gap-4 px-6 font-sans text-4xl font-normal tracking-[-0.025em] text-[var(--c-dark-text)] capitalize sm:text-6xl">
+          <span className="h-3 w-3 shrink-0 rounded-full bg-accent" />
+          <span ref={labelRef}>Loading</span>
         </div>
+
+        <div
+          ref={bottomCurveRef}
+          className="pointer-events-none absolute top-[99%] left-[-10%] h-[14vh] w-[120%] origin-top rounded-b-[50%] border-b-2 border-accent bg-[var(--c-dark-bg)]"
+        />
       </div>
 
       <div aria-live="polite" aria-atomic="true" className="visually-hidden">

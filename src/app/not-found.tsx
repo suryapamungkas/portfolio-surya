@@ -4,19 +4,23 @@ import { Icon } from '@/components/ui/Icon';
 
 export default function NotFound() {
   return (
-    <section className="signal-grid-bg relative overflow-hidden">
+    <section
+      data-surface="dark"
+      className="signal-grid-bg relative overflow-hidden bg-[var(--c-dark-hero)] text-[var(--c-dark-text)]"
+    >
       <SignalFieldLazy mode="lost" />
-      <div className="relative z-10 mx-auto flex min-h-[70svh] max-w-[var(--container)] flex-col justify-center px-[var(--gutter)] py-24">
-        <p className="font-mono text-xs tracking-[0.04em] text-accent uppercase">
+      <div className="relative z-10 mx-auto flex min-h-[72svh] max-w-[var(--container)] flex-col justify-center px-[var(--gutter)] py-24">
+        <p className="font-mono text-xs tracking-[0.12em] text-accent uppercase">
           404 // Signal lost
         </p>
         <h1
           tabIndex={-1}
-          className="mt-4 font-display text-[length:var(--fs-h1)] leading-none text-text outline-none"
+          className="mt-4 font-sans text-[length:var(--fs-h1)] font-normal leading-[1.02] tracking-[-0.03em] text-[var(--c-dark-text)] outline-none"
         >
-          This route does not <em className="italic text-accent">exist</em>.
+          This route does not <em className="font-display font-normal text-accent italic">exist</em>
+          .
         </h1>
-        <p className="mt-6 max-w-[55ch] text-base text-text-dim">
+        <p className="mt-6 max-w-[55ch] text-base text-[var(--c-dark-dim)]">
           The signal checked that path and found no matching page. Jump back to the overview or
           browse the full work index.
         </p>
@@ -24,7 +28,7 @@ export default function NotFound() {
           <TransitionLink
             href="/"
             transitionLabel="Home"
-            className="inline-flex min-h-11 items-center gap-2 rounded-full bg-accent px-6 py-3 font-mono text-sm font-medium text-accent-ink"
+            className="liquid-btn inline-flex min-h-12 items-center gap-2 rounded-full border border-accent bg-accent px-6 py-3 text-sm font-medium text-accent-ink [--liquid-fill:#f5f4f0] [--liquid-hover-ink:#141517]"
           >
             <span>Return home</span>
             <Icon name="arrow-right" size={16} />
@@ -32,7 +36,7 @@ export default function NotFound() {
           <TransitionLink
             href="/work"
             transitionLabel="Work"
-            className="inline-flex min-h-11 items-center gap-2 rounded-full border border-line bg-surface-1 px-6 py-3 font-mono text-sm text-text hover:border-accent/60"
+            className="liquid-btn inline-flex min-h-12 items-center gap-2 rounded-full border border-white/20 bg-transparent px-6 py-3 text-sm text-[var(--c-dark-text)]"
           >
             <span>Browse work</span>
           </TransitionLink>

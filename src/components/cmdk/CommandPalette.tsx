@@ -316,6 +316,7 @@ export function CommandPalette({ open, onClose, projects }: CommandPaletteProps)
     <dialog
       ref={dialogRef}
       closedby="any"
+      data-surface="dark"
       aria-label="Command palette"
       onPointerDown={(e) => {
         pointerDownTargetRef.current = e.target;
@@ -325,7 +326,7 @@ export function CommandPalette({ open, onClose, projects }: CommandPaletteProps)
           onClose(false);
         }
       }}
-      className="z-[var(--z-palette)] m-auto w-[min(92vw,40rem)] rounded-[var(--r-md)] border border-line bg-transparent p-0 text-text backdrop:bg-black/75 open:block"
+      className="z-[var(--z-palette)] m-auto w-[min(92vw,40rem)] rounded-[var(--r-md)] border border-white/15 bg-transparent p-0 text-[var(--c-dark-text)] backdrop:bg-black/75 open:block"
     >
       <div
         ref={panelRef}

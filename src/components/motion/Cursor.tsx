@@ -31,8 +31,9 @@ function resolveCursorMode(target: EventTarget | null): CursorMode {
 
 /**
  * Progressive-enhancement custom cursor follower (A18, §7.7).
+ * Pairs tightly (0.18s) with the slower-lerp (0.42s) floating filmstrip ProjectPreview
+ * to produce the signature circular chartreuse "View" orb floating over project rows.
  * Enabled strictly on fine pointers in Tier A and NEVER hides the native system cursor.
- * Animates compositor transform and opacity only (M5).
  */
 export function Cursor() {
   const { tier, reduced } = useMotion();
@@ -50,10 +51,10 @@ export function Cursor() {
     if (!root || !ring || !badge) return;
 
     gsap.set(root, { xPercent: -50, yPercent: -50, autoAlpha: 0 });
-    gsap.set(badge, { scale: 0.4, autoAlpha: 0 });
+    gsap.set(badge, { scale: 0.35, autoAlpha: 0 });
 
-    const xTo = gsap.quickTo(root, 'x', { duration: 0.2, ease: 'power3.out' });
-    const yTo = gsap.quickTo(root, 'y', { duration: 0.2, ease: 'power3.out' });
+    const xTo = gsap.quickTo(root, 'x', { duration: 0.18, ease: 'power3.out' });
+    const yTo = gsap.quickTo(root, 'y', { duration: 0.18, ease: 'power3.out' });
 
     let currentMode: CursorMode = 'hidden';
     let hasEntered = false;
@@ -81,7 +82,7 @@ export function Cursor() {
 
       if (next === 'project') {
         gsap.to(ring, {
-          scale: 0.4,
+          scale: 0.35,
           autoAlpha: 0,
           duration: MOTION_DURATIONS.fast,
           ease: MOTION_EASES.outExpo,
@@ -96,14 +97,14 @@ export function Cursor() {
         });
       } else {
         gsap.to(badge, {
-          scale: 0.4,
+          scale: 0.35,
           autoAlpha: 0,
           duration: MOTION_DURATIONS.micro,
           ease: MOTION_EASES.outQuad,
           overwrite: 'auto',
         });
         gsap.to(ring, {
-          scale: next === 'link' ? 1.8 : 1,
+          scale: next === 'link' ? 1.85 : 1,
           autoAlpha: 1,
           duration: MOTION_DURATIONS.fast,
           ease: MOTION_EASES.outExpo,
@@ -146,15 +147,15 @@ export function Cursor() {
     <div
       ref={rootRef}
       aria-hidden="true"
-      className="pointer-events-none fixed top-0 left-0 z-[var(--z-cursor)] hidden h-[68px] w-[68px] items-center justify-center opacity-0 lg:flex"
+      className="pointer-events-none fixed top-0 left-0 z-[var(--z-cursor)] hidden h-[76px] w-[76px] items-center justify-center opacity-0 lg:flex"
     >
       <span
         ref={ringRef}
-        className="block h-2.5 w-2.5 rounded-full border border-accent bg-accent/15"
+        className="block h-2.5 w-2.5 rounded-full border border-[#141517]/50 bg-accent/80 shadow-[0_0_0_1px_rgba(245,244,240,0.65)]"
       />
       <span
         ref={badgeRef}
-        className="absolute inset-0 flex items-center justify-center rounded-full bg-accent font-mono text-[0.68rem] font-medium tracking-[0.04em] text-accent-ink uppercase opacity-0"
+        className="absolute inset-0 flex items-center justify-center rounded-full bg-accent font-sans text-xs font-medium tracking-[0.01em] text-accent-ink opacity-0 shadow-[0_14px_34px_rgb(0_0_0/0.28)]"
       >
         View
       </span>

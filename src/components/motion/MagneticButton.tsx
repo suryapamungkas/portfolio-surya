@@ -11,16 +11,21 @@ interface MagneticButtonProps {
   transitionLabel?: string;
   external?: boolean;
   onClick?: () => void;
-  variant?: 'primary' | 'secondary';
+  type?: 'button' | 'submit';
+  disabled?: boolean;
+  shape?: 'pill' | 'orb';
+  variant?: 'primary' | 'secondary' | 'obsidian' | 'accent';
   className?: string;
   children: ReactNode;
 }
 
-const MAGNETIC_RADIUS_PX = 80;
-const MAGNETIC_STRENGTH = 0.28;
+const MAGNETIC_RADIUS_PX = 84;
+const OUTER_STRENGTH = 0.28;
+const INNER_STRENGTH = 0.14;
 
 /**
- * Renders a semantic link or button with subtle magnetic pull (A13) on fine pointers in Tier A.
+ * Semantic link or button with double-layer magnetic gravity (outer body + inner text parallax)
+ * and CSS liquid-fill hover wave on fine pointers in Tier A.
  * Degrades cleanly to zero displacement in Tier B/C or on touch screens.
  */
 export function MagneticButton({
@@ -28,18 +33,23 @@ export function MagneticButton({
   transitionLabel,
   external = false,
   onClick,
+  type = 'button',
+  disabled = false,
+  shape = 'pill',
   variant = 'primary',
   className,
   children,
 }: MagneticButtonProps) {
   const { tier, reduced } = useMotion();
   const wrapperRef = useRef<HTMLSpanElement>(null);
+  const innerRef = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
-    if (tier !== 'A' || reduced) return;
+    if (tier !== 'A' || reduced || disabled) return;
     if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
 
     const el = wrapperRef.current;
+    const inner = innerRef.current;
     if (!el) return;
 
     let cancelled = false;
@@ -47,8 +57,14 @@ export function MagneticButton({
 
     void loadGsap().then((gsap) => {
       if (cancelled || !wrapperRef.current) return;
-      const xTo = gsap.quickTo(el, 'x', { duration: 0.35, ease: 'power3.out' });
-      const yTo = gsap.quickTo(el, 'y', { duration: 0.35, ease: 'power3.out' });
+      const xTo = gsap.quickTo(el, 'x', { duration: 0.4, ease: 'power3.out' });
+      const yTo = gsap.quickTo(el, 'y', { duration: 0.4, ease: 'power3.out' });
+      const innerXTo = inner
+        ? gsap.quickTo(inner, 'x', { duration: 0.35, ease: 'power3.out' })
+        : null;
+      const innerYTo = inner
+        ? gsap.quickTo(inner, 'y', { duration: 0.35, ease: 'power3.out' })
+        : null;
 
       const onPointerMove = (e: PointerEvent) => {
         const rect = el.getBoundingClientRect();
@@ -58,18 +74,24 @@ export function MagneticButton({
         const dy = e.clientY - centerY;
         const dist = Math.hypot(dx, dy);
 
-        if (dist <= MAGNETIC_RADIUS_PX + Math.max(rect.width, rect.height) * 0.35) {
-          xTo(dx * MAGNETIC_STRENGTH);
-          yTo(dy * MAGNETIC_STRENGTH);
+        if (dist <= MAGNETIC_RADIUS_PX + Math.max(rect.width, rect.height) * 0.4) {
+          xTo(dx * OUTER_STRENGTH);
+          yTo(dy * OUTER_STRENGTH);
+          innerXTo?.(dx * INNER_STRENGTH);
+          innerYTo?.(dy * INNER_STRENGTH);
         } else {
           xTo(0);
           yTo(0);
+          innerXTo?.(0);
+          innerYTo?.(0);
         }
       };
 
       const reset = () => {
         xTo(0);
         yTo(0);
+        innerXTo?.(0);
+        innerYTo?.(0);
       };
 
       el.addEventListener('pointermove', onPointerMove, { passive: true });
@@ -81,6 +103,7 @@ export function MagneticButton({
         el.removeEventListener('pointerleave', reset);
         el.removeEventListener('focusout', reset);
         gsap.set(el, { clearProps: 'transform' });
+        if (inner) gsap.set(inner, { clearProps: 'transform' });
       };
     });
 
@@ -88,37 +111,51 @@ export function MagneticButton({
       cancelled = true;
       cleanupListeners?.();
     };
-  }, [reduced, tier]);
+  }, [disabled, reduced, tier]);
 
-  const baseStyles =
-    variant === 'primary'
-      ? 'inline-flex min-h-12 items-center gap-2.5 rounded-full bg-accent px-6 py-3 font-mono text-sm font-medium text-accent-ink transition-transform hover:scale-[1.02]'
-      : 'inline-flex min-h-12 items-center gap-2.5 rounded-full border border-line bg-surface-1 px-6 py-3 font-mono text-sm text-text transition-colors hover:border-accent/60 hover:text-accent';
+  const shapeStyles =
+    shape === 'orb'
+      ? 'inline-flex h-36 w-36 sm:h-44 sm:w-44 shrink-0 cursor-pointer items-center justify-center rounded-full text-center text-[0.95rem] font-medium tracking-[-0.01em]'
+      : 'inline-flex min-h-12 cursor-pointer items-center justify-center rounded-full px-7 py-3.5 text-[0.95rem] font-normal tracking-[-0.01em]';
+
+  const variantStyles: Record<NonNullable<MagneticButtonProps['variant']>, string> = {
+    primary:
+      'liquid-btn border border-[var(--c-dark-bg)] bg-[var(--c-dark-bg)] text-[var(--c-dark-text)]',
+    obsidian:
+      'liquid-btn border border-white/20 bg-[var(--c-dark-surface-1)] text-[var(--c-dark-text)]',
+    accent:
+      'liquid-btn border border-accent bg-accent text-accent-ink [--liquid-fill:#f5f4f0] [--liquid-hover-ink:#141517]',
+    secondary: 'liquid-btn border border-line bg-transparent text-text',
+  };
+
+  const innerContent = (
+    <span ref={innerRef} className="relative z-10 inline-flex items-center justify-center gap-2.5">
+      {children}
+    </span>
+  );
+
+  const combined = cn(
+    shapeStyles,
+    variantStyles[variant],
+    disabled && 'pointer-events-none opacity-60',
+    className,
+  );
 
   return (
     <span ref={wrapperRef} className="inline-block">
       {href ? (
         external ? (
-          <a
-            href={href}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={cn(baseStyles, className)}
-          >
-            {children}
+          <a href={href} target="_blank" rel="noopener noreferrer" className={combined}>
+            {innerContent}
           </a>
         ) : (
-          <TransitionLink
-            href={href}
-            transitionLabel={transitionLabel}
-            className={cn(baseStyles, className)}
-          >
-            {children}
+          <TransitionLink href={href} transitionLabel={transitionLabel} className={combined}>
+            {innerContent}
           </TransitionLink>
         )
       ) : (
-        <button type="button" onClick={onClick} className={cn(baseStyles, className)}>
-          {children}
+        <button type={type} disabled={disabled} onClick={onClick} className={combined}>
+          {innerContent}
         </button>
       )}
     </span>

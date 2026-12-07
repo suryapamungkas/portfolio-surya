@@ -1,35 +1,59 @@
 :root {
-  color-scheme: dark;
+  color-scheme: light dark;
 
-  /* Color — contrast verified >= 4.5:1 (text) / 3:1 (UI) */
-  --c-bg: #030303;
-  --c-surface-1: #0b0b0c;
-  --c-surface-2: #141415;
-  --c-line: rgb(236 233 226 / 0.12);
-  --c-text: #ece9e2;
-  --c-text-dim: #9a978f;
-  --c-accent: #c8ff4a; /* "signal" */
-  --c-accent-ink: #0a0f00; /* text on accent */
-  --c-danger: #ff6b5a;
-  --c-focus: #c8ff4a;
+  /* Quiet Signal Atelier — multi-surface palette (WCAG 2.2 AA verified >= 4.5:1 text, >= 3:1 UI) */
+  /* Light Gallery Surface (Home body, /work, /about, /work/[slug], /lab) */
+  --c-light-bg: #f5f4f0;
+  --c-light-surface-1: #eceae3;
+  --c-light-surface-2: #e2dfd6;
+  --c-light-line: rgb(20 21 23 / 0.16);
+  --c-light-text: #141517;
+  --c-light-dim: #52555c;
+  --c-light-accent: #144d39; /* Deep Signal Forest — 8.9:1 contrast on #f5f4f0 */
+  --c-light-danger: #b42318;
+
+  /* Dark Obsidian Surface (Hero, Curved Footer, /contact, Drawer, Curtain, Lab Bento) */
+  --c-dark-bg: #141517;
+  --c-dark-hero: #1b1e1f;
+  --c-dark-surface-1: #1d1f23;
+  --c-dark-surface-2: #272a30;
+  --c-dark-line: rgb(245 244 240 / 0.16);
+  --c-dark-text: #f5f4f0;
+  --c-dark-dim: #a1a099;
+
+  /* Signature Signal Accent (Original differentiator — Electric Signal Lime) */
+  --c-accent: #c8ff4a;
+  --c-accent-ink: #0d1200; /* 16.8:1 contrast on #c8ff4a */
+  --c-danger: #ff7a6b;
+  --c-focus: #144d39;
+
+  /* Semantic defaults mapped to Light Gallery canvas so surface tokens work seamlessly */
+  --c-bg: var(--c-light-bg);
+  --c-surface-1: var(--c-light-surface-1);
+  --c-surface-2: var(--c-light-surface-2);
+  --c-line: var(--c-light-line);
+  --c-text: var(--c-light-text);
+  --c-text-dim: var(--c-light-dim);
+  --c-accent-text: var(--c-light-accent);
+  --c-danger-text: var(--c-light-danger);
 
   /* Type */
   --font-display: var(--font-instrument-serif), 'Times New Roman', serif;
   --font-sans: var(--font-geist-sans), system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 
-  --fs-display: clamp(3.25rem, 1.2rem + 9.5vw, 12rem);
-  --fs-h1: clamp(2.5rem, 1.4rem + 5vw, 6rem);
-  --fs-h2: clamp(2rem, 1.3rem + 3vw, 4rem);
-  --fs-h3: clamp(1.5rem, 1.2rem + 1.2vw, 2.25rem);
-  --fs-body: clamp(1rem, 0.95rem + 0.25vw, 1.125rem);
+  --fs-display: clamp(3.5rem, 1.4rem + 9.2vw, 11.5rem);
+  --fs-h1: clamp(2.6rem, 1.4rem + 5vw, 6.2rem);
+  --fs-h2: clamp(2rem, 1.25rem + 3vw, 4.1rem);
+  --fs-h3: clamp(1.5rem, 1.15rem + 1.2vw, 2.25rem);
+  --fs-body: clamp(1rem, 0.95rem + 0.2vw, 1.125rem);
   --fs-small: 0.875rem;
   --fs-mono: 0.8125rem;
-  --lh-tight: 0.95;
+  --lh-tight: 0.94;
   --lh-snug: 1.15;
-  --lh-body: 1.6;
+  --lh-body: 1.62;
 
-  /* Space (4px base) */
+  /* Space */
   --s-1: 0.25rem;
   --s-2: 0.5rem;
   --s-3: 0.75rem;
@@ -40,13 +64,13 @@
   --s-16: 4rem;
   --s-24: 6rem;
   --s-32: 8rem;
-  --section-y: clamp(6rem, 4rem + 10vw, 12rem);
-  --gutter: clamp(1rem, 2vw, 2rem);
-  --container: 1600px;
+  --section-y: clamp(5.5rem, 3.8rem + 8.5vw, 10.5rem);
+  --gutter: clamp(1.25rem, 3.2vw, 4.5rem);
+  --container: 1520px;
 
   /* Radius */
-  --r-sm: 6px;
-  --r-md: 12px;
+  --r-sm: 8px;
+  --r-md: 16px;
   --r-pill: 999px;
 
   /* Z-index scale */
@@ -69,4 +93,18 @@
   --dur-base: 480ms;
   --dur-slow: 720ms;
   --dur-page: 1000ms;
+}
+
+/* Scoped dark-surface theme overrides for Hero, Footer, Contact, Drawer, Lab Bento */
+[data-surface='dark'] {
+  color-scheme: dark;
+  --c-bg: var(--c-dark-bg);
+  --c-surface-1: var(--c-dark-surface-1);
+  --c-surface-2: var(--c-dark-surface-2);
+  --c-line: var(--c-dark-line);
+  --c-text: var(--c-dark-text);
+  --c-text-dim: var(--c-dark-dim);
+  --c-accent-text: var(--c-accent);
+  --c-danger-text: var(--c-danger);
+  --c-focus: var(--c-accent);
 }

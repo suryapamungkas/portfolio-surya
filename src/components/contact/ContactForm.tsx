@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { useUrlSearchString } from '@/lib/utils/url-search';
 import { cn } from '@/lib/utils/cn';
-import { Icon } from '@/components/ui/Icon';
+import { MagneticButton } from '@/components/motion/MagneticButton';
 
 const subscribeNoop = () => () => {};
 
@@ -14,8 +14,9 @@ interface FieldErrors {
 }
 
 /**
- * Accessible contact form supporting both JS fetch submission and native no-JS HTML POST fallback.
- * Synchronizes aria-invalid and dynamic error descriptions only after user interaction (MWG guides).
+ * Editorial numbered-row dark Contact Form supporting both JS fetch submission and
+ * native no-JS HTML POST fallback. Synchronizes aria-invalid and error descriptions
+ * only after interaction (MWG validate-input-after-interaction & form guides).
  */
 export function ContactForm() {
   const isHydrated = useSyncExternalStore(
@@ -195,90 +196,120 @@ export function ContactForm() {
   };
 
   return (
-    <div className="space-y-6">
-      <form
-        ref={formRef}
-        action="/api/contact"
-        method="POST"
-        noValidate={isHydrated}
-        onSubmit={handleSubmit}
-        className="space-y-6 rounded-[var(--r-md)] border border-line bg-surface-1 p-6 sm:p-8"
-      >
-        <div className="grid gap-6 sm:grid-cols-2">
-          <div className="flex flex-col gap-1.5">
-            <label htmlFor="contact-name" className="font-mono text-xs text-text uppercase">
-              Name <span aria-hidden="true">*</span>
-            </label>
-            <input
-              ref={nameRef}
-              id="contact-name"
-              name="name"
-              type="text"
-              required
-              minLength={2}
-              maxLength={100}
-              autoComplete="name"
-              value={name}
-              onChange={(e) => {
-                setName(e.target.value);
-                handleInput('name', e.target.value);
-              }}
-              onBlur={(e) => handleBlur('name', 'Name', e.target.value)}
-              aria-invalid={errors.name ? 'true' : 'false'}
-              aria-describedby={errors.name ? 'contact-name-error' : undefined}
-              className={cn(
-                'field-control min-h-12 rounded-[var(--r-sm)] border border-line bg-bg px-4 py-3 text-base text-text placeholder:text-text-dim/60',
-                errors.name && 'user-invalid-fallback',
-              )}
-              placeholder="Your name"
-            />
-            <p id="contact-name-error" className="field-error font-mono text-xs text-danger">
-              {errors.name ?? 'Enter your name (at least 2 characters).'}
-            </p>
-          </div>
-
-          <div className="flex flex-col gap-1.5">
-            <label htmlFor="contact-email" className="font-mono text-xs text-text uppercase">
-              Email <span aria-hidden="true">*</span>
-            </label>
-            <span id="contact-email-hint" className="font-mono text-[0.72rem] text-text-dim">
-              Include a valid reply address
+    <form
+      ref={formRef}
+      action="/api/contact"
+      method="POST"
+      noValidate={isHydrated}
+      onSubmit={handleSubmit}
+      className="divide-y divide-white/15 border-t border-white/15"
+    >
+      {/* 01 Name */}
+      <div className="grid gap-3 py-8 sm:grid-cols-12 sm:gap-6">
+        <span className="font-mono text-xs text-[var(--c-dark-dim)] tabular-nums sm:col-span-2 sm:pt-1.5">
+          01
+        </span>
+        <div className="flex flex-col gap-2 sm:col-span-10">
+          <label
+            htmlFor="contact-name"
+            className="font-sans text-lg font-normal text-[var(--c-dark-text)] sm:text-xl"
+          >
+            What&apos;s your name?{' '}
+            <span aria-hidden="true" className="text-accent">
+              *
             </span>
-            <input
-              ref={emailRef}
-              id="contact-email"
-              name="email"
-              type="email"
-              inputMode="email"
-              required
-              maxLength={200}
-              autoComplete="email"
-              autoCorrect="off"
-              autoCapitalize="none"
-              spellCheck={false}
-              value={email}
-              onChange={(e) => {
-                setEmail(e.target.value);
-                handleInput('email', e.target.value);
-              }}
-              onBlur={(e) => handleBlur('email', 'Email', e.target.value)}
-              aria-invalid={errors.email ? 'true' : 'false'}
-              aria-describedby={
-                errors.email ? 'contact-email-hint contact-email-error' : 'contact-email-hint'
-              }
-              className={cn(
-                'field-control min-h-12 rounded-[var(--r-sm)] border border-line bg-bg px-4 py-3 text-base text-text placeholder:text-text-dim/60',
-                errors.email && 'user-invalid-fallback',
-              )}
-            />
-            <p id="contact-email-error" className="field-error font-mono text-xs text-danger">
-              {errors.email ?? 'Enter a valid reply email address.'}
-            </p>
-          </div>
+          </label>
+          <input
+            ref={nameRef}
+            id="contact-name"
+            name="name"
+            type="text"
+            required
+            minLength={2}
+            maxLength={100}
+            autoComplete="name"
+            value={name}
+            onChange={(e) => {
+              setName(e.target.value);
+              handleInput('name', e.target.value);
+            }}
+            onBlur={(e) => handleBlur('name', 'Name', e.target.value)}
+            aria-invalid={errors.name ? 'true' : 'false'}
+            aria-describedby={errors.name ? 'contact-name-error' : undefined}
+            className={cn(
+              'field-control min-h-12 w-full rounded-[var(--r-sm)] border border-transparent bg-transparent py-2 text-lg text-[var(--c-dark-text)] placeholder:text-[var(--c-dark-dim)]/65 focus:border-white/20 focus:px-3',
+              errors.name && 'user-invalid-fallback px-3',
+            )}
+            placeholder="Alex Rivera"
+          />
+          <p id="contact-name-error" className="field-error font-mono text-xs text-danger">
+            {errors.name ?? 'Enter your name (at least 2 characters).'}
+          </p>
         </div>
+      </div>
 
-        <div className="flex flex-col gap-1.5">
-          <label htmlFor="contact-intent" className="font-mono text-xs text-text uppercase">
+      {/* 02 Email */}
+      <div className="grid gap-3 py-8 sm:grid-cols-12 sm:gap-6">
+        <span className="font-mono text-xs text-[var(--c-dark-dim)] tabular-nums sm:col-span-2 sm:pt-1.5">
+          02
+        </span>
+        <div className="flex flex-col gap-2 sm:col-span-10">
+          <label
+            htmlFor="contact-email"
+            className="font-sans text-lg font-normal text-[var(--c-dark-text)] sm:text-xl"
+          >
+            What&apos;s your email?{' '}
+            <span aria-hidden="true" className="text-accent">
+              *
+            </span>
+          </label>
+          <span id="contact-email-hint" className="font-mono text-xs text-[var(--c-dark-dim)]">
+            Include a valid reply address
+          </span>
+          <input
+            ref={emailRef}
+            id="contact-email"
+            name="email"
+            type="email"
+            inputMode="email"
+            required
+            maxLength={200}
+            autoComplete="email"
+            autoCorrect="off"
+            autoCapitalize="none"
+            spellCheck={false}
+            value={email}
+            onChange={(e) => {
+              setEmail(e.target.value);
+              handleInput('email', e.target.value);
+            }}
+            onBlur={(e) => handleBlur('email', 'Email', e.target.value)}
+            aria-invalid={errors.email ? 'true' : 'false'}
+            aria-describedby={
+              errors.email ? 'contact-email-hint contact-email-error' : 'contact-email-hint'
+            }
+            className={cn(
+              'field-control min-h-12 w-full rounded-[var(--r-sm)] border border-transparent bg-transparent py-2 text-lg text-[var(--c-dark-text)] placeholder:text-[var(--c-dark-dim)]/65 focus:border-white/20 focus:px-3',
+              errors.email && 'user-invalid-fallback px-3',
+            )}
+            placeholder="Your reply email address"
+          />
+          <p id="contact-email-error" className="field-error font-mono text-xs text-danger">
+            {errors.email ?? 'Enter a valid reply email address.'}
+          </p>
+        </div>
+      </div>
+
+      {/* 03 Intent */}
+      <div className="grid gap-3 py-8 sm:grid-cols-12 sm:gap-6">
+        <span className="font-mono text-xs text-[var(--c-dark-dim)] tabular-nums sm:col-span-2 sm:pt-1.5">
+          03
+        </span>
+        <div className="flex flex-col gap-2.5 sm:col-span-10">
+          <label
+            htmlFor="contact-intent"
+            className="font-sans text-lg font-normal text-[var(--c-dark-text)] sm:text-xl"
+          >
             What are you looking for?
           </label>
           <select
@@ -286,7 +317,7 @@ export function ContactForm() {
             name="intent"
             value={intent}
             onChange={(e) => setIntent(e.target.value)}
-            className="min-h-12 rounded-[var(--r-sm)] border border-line bg-bg px-4 py-3 text-base text-text"
+            className="min-h-12 w-full rounded-[var(--r-sm)] border border-white/15 bg-[var(--c-dark-surface-1)] px-4 py-3 text-base text-[var(--c-dark-text)]"
           >
             <option value="project">Project-based build</option>
             <option value="contract">Contract / embedded engineering</option>
@@ -294,26 +325,38 @@ export function ContactForm() {
             <option value="general">General inquiry</option>
           </select>
         </div>
+      </div>
 
-        {/* Visually hidden honeypot field */}
-        <div className="visually-hidden" aria-hidden="true">
-          <label htmlFor="contact-company">Company</label>
-          <input
-            id="contact-company"
-            name="company"
-            type="text"
-            tabIndex={-1}
-            autoComplete="off"
-            value={company}
-            onChange={(e) => setCompany(e.target.value)}
-          />
-        </div>
+      {/* Visually hidden honeypot field */}
+      <div className="visually-hidden" aria-hidden="true">
+        <label htmlFor="contact-company">Company</label>
+        <input
+          id="contact-company"
+          name="company"
+          type="text"
+          tabIndex={-1}
+          autoComplete="off"
+          value={company}
+          onChange={(e) => setCompany(e.target.value)}
+        />
+      </div>
 
-        <div className="flex flex-col gap-1.5">
-          <label htmlFor="contact-message" className="font-mono text-xs text-text uppercase">
-            Message <span aria-hidden="true">*</span>
+      {/* 04 Message */}
+      <div className="grid gap-3 py-8 sm:grid-cols-12 sm:gap-6">
+        <span className="font-mono text-xs text-[var(--c-dark-dim)] tabular-nums sm:col-span-2 sm:pt-1.5">
+          04
+        </span>
+        <div className="flex flex-col gap-2 sm:col-span-10">
+          <label
+            htmlFor="contact-message"
+            className="font-sans text-lg font-normal text-[var(--c-dark-text)] sm:text-xl"
+          >
+            Your message{' '}
+            <span aria-hidden="true" className="text-accent">
+              *
+            </span>
           </label>
-          <span id="contact-message-hint" className="font-mono text-[0.72rem] text-text-dim">
+          <span id="contact-message-hint" className="font-mono text-xs text-[var(--c-dark-dim)]">
             Minimum 10 characters — share context, timeline, or links.
           </span>
           <textarea
@@ -335,53 +378,57 @@ export function ContactForm() {
               errors.message ? 'contact-message-hint contact-message-error' : 'contact-message-hint'
             }
             className={cn(
-              'field-control min-h-36 rounded-[var(--r-sm)] border border-line bg-bg px-4 py-3 text-base text-text placeholder:text-text-dim/60',
-              errors.message && 'user-invalid-fallback',
+              'field-control min-h-36 w-full rounded-[var(--r-sm)] border border-transparent bg-transparent py-2 text-lg text-[var(--c-dark-text)] placeholder:text-[var(--c-dark-dim)]/65 focus:border-white/20 focus:px-3',
+              errors.message && 'user-invalid-fallback px-3',
             )}
-            placeholder="Tell me about the system or product you are building..."
+            placeholder="Hello Surya, can you help us with..."
           />
           <p id="contact-message-error" className="field-error font-mono text-xs text-danger">
             {errors.message ?? 'Please write at least 10 characters.'}
           </p>
         </div>
+      </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <button
+      {/* Submit divider + overlapping circular magnetic submit orb */}
+      <div className="relative pt-10 pb-6">
+        <div className="flex flex-col items-start justify-between gap-8 sm:flex-row sm:items-center">
+          <div className="space-y-3">
+            <p className="max-w-sm font-mono text-xs leading-relaxed text-[var(--c-dark-dim)]">
+              Privacy: submitted details are used strictly to reply to your inquiry and are never
+              logged or shared.
+            </p>
+            <div aria-live="polite" className="min-h-6">
+              {effectiveStatusMessage ? (
+                <p
+                  className={cn(
+                    'font-mono text-sm',
+                    effectiveStatus === 'success'
+                      ? 'text-accent'
+                      : effectiveStatus === 'error'
+                        ? 'text-danger'
+                        : 'text-[var(--c-dark-dim)]',
+                  )}
+                >
+                  {effectiveStatusMessage}
+                </p>
+              ) : null}
+            </div>
+          </div>
+
+          <MagneticButton
             type="submit"
             disabled={status === 'submitting'}
-            className="inline-flex min-h-12 items-center gap-2.5 rounded-full bg-accent px-6 py-3 font-mono text-sm font-medium text-accent-ink transition-transform hover:scale-[1.02] disabled:opacity-60"
+            shape="orb"
+            variant="accent"
           >
             <span>{status === 'submitting' ? 'Sending...' : 'Send message'}</span>
-            <Icon name="arrow-right" size={16} />
-          </button>
-
-          <p className="max-w-sm font-mono text-xs text-text-dim">
-            Privacy: submitted details are used strictly to reply to your inquiry and are never
-            logged or shared.
-          </p>
-        </div>
-
-        <div aria-live="polite" className="min-h-6">
-          {effectiveStatusMessage ? (
-            <p
-              className={cn(
-                'font-mono text-sm',
-                effectiveStatus === 'success'
-                  ? 'text-accent'
-                  : effectiveStatus === 'error'
-                    ? 'text-danger'
-                    : 'text-text-dim',
-              )}
-            >
-              {effectiveStatusMessage}
-            </p>
-          ) : null}
+          </MagneticButton>
         </div>
 
         <div aria-live="polite" className="visually-hidden">
           {liveErrorAnnouncement}
         </div>
-      </form>
-    </div>
+      </div>
+    </form>
   );
 }

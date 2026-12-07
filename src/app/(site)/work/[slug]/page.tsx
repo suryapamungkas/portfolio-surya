@@ -65,8 +65,8 @@ export default async function CaseStudyPage({ params }: { params: Promise<{ slug
       {project.decisions && project.decisions.length > 0 ? (
         <section className="grid gap-6 border-b border-line py-12 lg:grid-cols-12">
           <div className="lg:col-span-4">
-            <p className="font-mono text-xs text-accent">04</p>
-            <h2 className="mt-2 font-display text-[length:var(--fs-h3)] leading-tight text-text">
+            <p className="font-mono text-xs text-accent-text">04</p>
+            <h2 className="mt-2 font-sans text-[length:var(--fs-h3)] font-normal leading-tight tracking-[-0.02em] text-text">
               Key decisions
             </h2>
           </div>
@@ -76,7 +76,7 @@ export default async function CaseStudyPage({ params }: { params: Promise<{ slug
                 key={decision.title}
                 className="rounded-[var(--r-md)] border border-line bg-surface-1 p-6"
               >
-                <h3 className="font-display text-2xl text-text">{decision.title}</h3>
+                <h3 className="font-sans text-xl font-normal text-text">{decision.title}</h3>
                 <p className="mt-2 text-sm leading-relaxed text-text-dim">{decision.rationale}</p>
               </li>
             ))}

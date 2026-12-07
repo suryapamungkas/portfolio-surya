@@ -15,23 +15,20 @@ export default function WorkPage() {
   const coverAvailability = getCoverAvailability(projects);
 
   return (
-    <section className="mx-auto max-w-[var(--container)] space-y-12 px-[var(--gutter)] py-16 sm:py-24">
-      <header className="space-y-4 border-b border-line pb-10">
-        <p className="font-mono text-xs tracking-[0.04em] text-accent uppercase">Archive</p>
-        <div className="flex flex-wrap items-baseline justify-between gap-4">
-          <h1
-            tabIndex={-1}
-            className="font-display text-[length:var(--fs-h1)] leading-none text-text outline-none"
-          >
-            Selected <em className="italic text-accent">work</em>
-          </h1>
-          <span className="font-mono text-sm text-text-dim tabular-nums">
-            {projects.length} builds documented
-          </span>
-        </div>
-        <p className="max-w-[60ch] text-base text-text-dim">
+    <section className="mx-auto max-w-[var(--container)] space-y-14 px-[var(--gutter)] py-16 sm:py-24">
+      <header className="max-w-4xl space-y-6">
+        <p className="font-mono text-xs tracking-[0.12em] text-accent-text uppercase">Archive</p>
+        <h1
+          tabIndex={-1}
+          className="font-sans text-[length:var(--fs-h1)] font-normal leading-[1.03] tracking-[-0.03em] text-text outline-none"
+        >
+          Engineering clear,{' '}
+          <em className="font-display font-normal text-accent-text italic">intelligent</em> web
+          systems
+        </h1>
+        <p className="max-w-[58ch] text-base leading-relaxed text-text-dim">
           Every case study below summarizes architecture, engineering trade-offs, and documented
-          results directly from published repositories.
+          results directly from published repositories ({projects.length} builds).
         </p>
       </header>
 

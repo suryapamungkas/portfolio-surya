@@ -12,12 +12,14 @@ interface PreloaderProps {
 
 /**
  * Nusantara Boot Sequence (S1, §7.5): cycles Indonesian regional greetings inside #boot
- * gated once per session, driven by real document.fonts.ready readiness, capped <= 2.4s.
- * Uses <span> elements only (never headings — R4).
+ * with an elastic curved bottom dome lift on exit, gated once per session, capped <= 2.4s.
+ * Uses <span> elements only (zero headings — R4).
  */
 export function Preloader({ greetings }: PreloaderProps) {
   const { tier, reduced } = useMotion();
   const [bootContainer, setBootContainer] = useState<HTMLElement | null>(null);
+  const curtainRef = useRef<HTMLDivElement>(null);
+  const curveRef = useRef<HTMLDivElement>(null);
   const wordRef = useRef<HTMLSpanElement>(null);
   const dotTrackRef = useRef<HTMLSpanElement>(null);
 
@@ -43,7 +45,6 @@ export function Preloader({ greetings }: PreloaderProps) {
       return;
     }
 
-    // Defer portal mount via microtask to avoid synchronous setState in effect
     queueMicrotask(() => {
       setBootContainer(el);
     });
@@ -73,10 +74,14 @@ export function Preloader({ greetings }: PreloaderProps) {
           // Ignore storage errors
         }
 
+        const curtain = curtainRef.current;
+        const curve = curveRef.current;
+
         const tl = gsap.timeline({
           onComplete: () => {
             root.classList.remove('boot');
-            gsap.set(bootContainer, { clearProps: 'all' });
+            if (curtain) gsap.set(curtain, { clearProps: 'all' });
+            if (curve) gsap.set(curve, { clearProps: 'all' });
             setBootContainer(null);
           },
         });
@@ -87,27 +92,55 @@ export function Preloader({ greetings }: PreloaderProps) {
             dotTrackRef.current,
             {
               scaleX: 1,
-              duration: 0.18,
+              duration: 0.16,
               ease: MOTION_EASES.outQuad,
             },
             0,
           );
         }
 
-        tl.to(
-          bootContainer,
-          {
-            clipPath: 'inset(0% 0% 100% 0%)',
-            duration: tier === 'B' ? 0.35 : 0.55,
-            ease: MOTION_EASES.inOutQuart,
-          },
-          0.1,
-        );
+        if (curtain) {
+          if (tier === 'B') {
+            tl.to(
+              curtain,
+              {
+                autoAlpha: 0,
+                duration: 0.32,
+                ease: MOTION_EASES.outQuad,
+              },
+              0.08,
+            );
+          } else {
+            tl.to(
+              curtain,
+              {
+                yPercent: -116,
+                duration: 0.62,
+                ease: MOTION_EASES.inOutQuart,
+              },
+              0.08,
+            );
+            if (curve) {
+              tl.to(
+                curve,
+                {
+                  scaleY: 0.06,
+                  duration: 0.58,
+                  ease: MOTION_EASES.inOutQuart,
+                },
+                0.08,
+              );
+            }
+          }
+        }
       };
 
-      gsap.set(bootContainer, {
-        clipPath: 'inset(0% 0% 0% 0%)',
-      });
+      if (curtainRef.current) {
+        gsap.set(curtainRef.current, { yPercent: 0, autoAlpha: 1 });
+      }
+      if (curveRef.current) {
+        gsap.set(curveRef.current, { scaleY: 1 });
+      }
 
       if (dotTrackRef.current) {
         gsap.fromTo(
@@ -115,7 +148,7 @@ export function Preloader({ greetings }: PreloaderProps) {
           { scaleX: 0.08, transformOrigin: '0% 50%' },
           {
             scaleX: 0.85,
-            duration: tier === 'B' ? 0.7 : 1.3,
+            duration: tier === 'B' ? 0.65 : 1.15,
             ease: MOTION_EASES.outQuad,
           },
         );
@@ -133,7 +166,7 @@ export function Preloader({ greetings }: PreloaderProps) {
           if (wordRef.current) {
             wordRef.current.textContent = activeGreetings[idx] ?? 'Halo';
           }
-        }, 210);
+        }, 190);
       }
 
       const minMs =
@@ -141,7 +174,7 @@ export function Preloader({ greetings }: PreloaderProps) {
       const maxMs = MOTION_DURATIONS.bootMax * 1000;
       const startedAt = performance.now();
 
-      finishTimeout = setTimeout(finishBoot, maxMs - 550);
+      finishTimeout = setTimeout(finishBoot, maxMs - 700);
 
       const readyPromise = document.fonts?.ready ?? Promise.resolve();
       void readyPromise.then(() => {
@@ -163,23 +196,36 @@ export function Preloader({ greetings }: PreloaderProps) {
   if (!bootContainer) return null;
 
   return createPortal(
-    <div className="fixed inset-0 z-[var(--z-preloader)] flex flex-col justify-between border-b-2 border-accent bg-bg px-[var(--gutter)] py-8">
-      <div className="flex items-center justify-between font-mono text-xs tracking-[0.06em] text-text-dim uppercase">
+    <div
+      ref={curtainRef}
+      data-surface="dark"
+      className="fixed inset-0 z-[var(--z-preloader)] flex flex-col justify-between bg-[var(--c-dark-bg)] px-[var(--gutter)] py-8 text-[var(--c-dark-text)] will-change-transform"
+    >
+      <div className="flex items-center justify-between font-mono text-xs tracking-[0.06em] text-[var(--c-dark-dim)] uppercase">
         <span>SP // QUIET SIGNAL</span>
-        <span>NUSANTARA BOOT</span>
+        <span>SURABAYA · ID</span>
       </div>
 
-      <div className="mx-auto flex w-full max-w-md flex-col items-center gap-6 text-center">
-        <span className="inline-flex items-center gap-3 font-display text-5xl tracking-[-0.02em] text-text sm:text-6xl">
-          <span className="h-3 w-3 rounded-full bg-accent" />
+      <div className="mx-auto flex w-full max-w-lg flex-col items-center gap-6 text-center">
+        <span className="inline-flex items-center gap-4 font-sans text-4xl font-normal tracking-[-0.025em] text-[var(--c-dark-text)] sm:text-6xl">
+          <span className="h-3 w-3 shrink-0 rounded-full bg-accent" />
           <span ref={wordRef}>{greetings[0] ?? 'Halo'}</span>
         </span>
-        <span className="relative h-[2px] w-48 overflow-hidden rounded-full bg-line">
+        <span className="relative h-[2px] w-44 overflow-hidden rounded-full bg-white/15">
           <span ref={dotTrackRef} className="block h-full w-full bg-accent" />
         </span>
       </div>
 
-      <div className="font-mono text-xs tracking-[0.04em] text-text-dim">booting portfolio…</div>
+      <div className="text-center font-mono text-xs tracking-[0.04em] text-[var(--c-dark-dim)]">
+        initializing signal field…
+      </div>
+
+      {/* Curved elastic dome edge beneath curtain (compositor-only scaleY) */}
+      <div
+        ref={curveRef}
+        aria-hidden="true"
+        className="pointer-events-none absolute top-[99%] left-[-10%] h-[14vh] w-[120%] origin-top rounded-b-[50%] border-b-2 border-accent bg-[var(--c-dark-bg)]"
+      />
     </div>,
     bootContainer,
   );

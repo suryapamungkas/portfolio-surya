@@ -34,7 +34,7 @@ export function Marquee({ items, durationSec = 28, className }: MarqueeProps) {
   if (isStatic) {
     return (
       <div
-        className={cn('border-b border-line bg-surface-1/40 px-[var(--gutter)] py-4', className)}
+        className={cn('border-y border-line bg-surface-1/60 px-[var(--gutter)] py-4', className)}
       >
         <ul
           role="list"
@@ -42,7 +42,7 @@ export function Marquee({ items, durationSec = 28, className }: MarqueeProps) {
         >
           {items.map((item) => (
             <li key={item} className="inline-flex items-center gap-2">
-              <span className="h-1.5 w-1.5 rounded-full bg-accent/70" aria-hidden="true" />
+              <span className="h-1.5 w-1.5 rounded-full bg-accent-text" aria-hidden="true" />
               <span>{item}</span>
             </li>
           ))}
@@ -58,7 +58,7 @@ export function Marquee({ items, durationSec = 28, className }: MarqueeProps) {
       data-paused={paused ? 'true' : 'false'}
       style={{ '--marquee-duration': `${durationSec}s` } as CSSProperties}
       className={cn(
-        'marquee-root relative flex items-center border-b border-line bg-surface-1/40 py-3',
+        'marquee-root relative flex items-center border-y border-line bg-surface-1/60 py-3.5',
         className,
       )}
     >
@@ -70,7 +70,7 @@ export function Marquee({ items, durationSec = 28, className }: MarqueeProps) {
           >
             {items.map((item) => (
               <li key={item} className="inline-flex items-center gap-2.5 whitespace-nowrap">
-                <span className="h-1.5 w-1.5 rounded-full bg-accent/80" aria-hidden="true" />
+                <span className="h-1.5 w-1.5 rounded-full bg-accent-text" aria-hidden="true" />
                 <span>{item}</span>
               </li>
             ))}
@@ -84,7 +84,7 @@ export function Marquee({ items, durationSec = 28, className }: MarqueeProps) {
                 key={`clone-${item}`}
                 className="inline-flex items-center gap-2.5 whitespace-nowrap"
               >
-                <span className="h-1.5 w-1.5 rounded-full bg-accent/80" />
+                <span className="h-1.5 w-1.5 rounded-full bg-accent-text" />
                 <span>{item}</span>
               </span>
             ))}
@@ -98,7 +98,7 @@ export function Marquee({ items, durationSec = 28, className }: MarqueeProps) {
           type="button"
           onClick={() => setUserPaused((prev) => !prev)}
           aria-label={userPaused ? 'Play stack ticker' : 'Pause stack ticker'}
-          className="inline-flex min-h-9 min-w-9 items-center justify-center gap-1.5 rounded-full border border-line bg-surface-1 px-3 py-1.5 font-mono text-[0.7rem] text-text-dim transition-colors hover:border-accent/60 hover:text-text"
+          className="inline-flex min-h-9 min-w-9 cursor-pointer items-center justify-center gap-1.5 rounded-full border border-line bg-surface-1 px-3 py-1.5 font-mono text-[0.7rem] text-text-dim transition-colors hover:border-text hover:text-text"
         >
           <Icon name={userPaused ? 'play' : 'pause'} size={12} />
           <span className="hidden sm:inline">{userPaused ? 'Play' : 'Pause'}</span>

@@ -13,6 +13,8 @@ import {
   type WorkFilterValue,
 } from '@/lib/work/filter';
 import { replaceUrlQueryParam, useUrlSearchString } from '@/lib/utils/url-search';
+import { cn } from '@/lib/utils/cn';
+import { Icon } from '@/components/ui/Icon';
 import { useMotion } from '@/components/motion/MotionProvider';
 import { ProjectFilter } from './ProjectFilter';
 import { ProjectRow } from './ProjectRow';
@@ -24,9 +26,9 @@ interface WorkDirectoryProps {
 }
 
 /**
- * Interactive work directory syncing active filter with ?type= while preserving a single DOM list (R11),
- * full server-rendered HTML visibility when JavaScript is disabled (M12 / S1),
- * GSAP Flip reflow on filter change (A09), and shared floating ProjectPreview (A07).
+ * Interactive work directory syncing active filter with ?type=, switching between
+ * editorial List and 2-column Gallery Grid views via GSAP Flip while preserving a
+ * single DOM list (R11) and full no-JS visibility (M12 / S1).
  */
 export function WorkDirectory({ projects, coverAvailability }: WorkDirectoryProps) {
   const { tier, reduced } = useMotion();
@@ -34,8 +36,9 @@ export function WorkDirectory({ projects, coverAvailability }: WorkDirectoryProp
   const listRef = useRef<HTMLUListElement>(null);
   const flipModuleRef = useRef<{ gsap: typeof GsapType; Flip: typeof FlipType } | null>(null);
   const flipStateRef = useRef<ReturnType<typeof FlipType.getState> | null>(null);
-  const prevFilterRef = useRef<WorkFilterValue | null>(null);
+  const prevSnapshotRef = useRef<string | null>(null);
 
+  const [layoutMode, setLayoutMode] = useState<'list' | 'grid'>('list');
   const [activePreview, setActivePreview] = useState<ProjectPreviewState | null>(null);
 
   useEffect(() => {
@@ -56,25 +59,36 @@ export function WorkDirectory({ projects, coverAvailability }: WorkDirectoryProp
     [projects, activeFilter],
   );
 
-  const handleChange = (next: WorkFilterValue) => {
-    if (next === activeFilter) return;
-    setActivePreview(null);
-
+  const captureFlipState = () => {
     if (tier === 'A' && !reduced && listRef.current && flipModuleRef.current) {
       const items = listRef.current.querySelectorAll<HTMLElement>('li[data-flip-id]');
       flipStateRef.current = flipModuleRef.current.Flip.getState(items);
     }
+  };
 
+  const handleChange = (next: WorkFilterValue) => {
+    if (next === activeFilter) return;
+    setActivePreview(null);
+    captureFlipState();
     replaceUrlQueryParam('type', next === 'all' ? null : next);
   };
 
+  const handleLayoutChange = (next: 'list' | 'grid') => {
+    if (next === layoutMode) return;
+    setActivePreview(null);
+    captureFlipState();
+    setLayoutMode(next);
+  };
+
+  const snapshotKey = `${activeFilter}:${layoutMode}`;
+
   useLayoutEffect(() => {
-    if (prevFilterRef.current === null) {
-      prevFilterRef.current = activeFilter;
+    if (prevSnapshotRef.current === null) {
+      prevSnapshotRef.current = snapshotKey;
       return;
     }
-    if (prevFilterRef.current === activeFilter) return;
-    prevFilterRef.current = activeFilter;
+    if (prevSnapshotRef.current === snapshotKey) return;
+    prevSnapshotRef.current = snapshotKey;
 
     if (tier === 'C' || reduced || !listRef.current) {
       flipStateRef.current = null;
@@ -87,7 +101,7 @@ export function WorkDirectory({ projects, coverAvailability }: WorkDirectoryProp
       void loadGsap().then((gsap) => {
         gsap.fromTo(
           targetList,
-          { opacity: 0.4 },
+          { opacity: 0.45 },
           {
             opacity: 1,
             duration: MOTION_DURATIONS.fast,
@@ -126,7 +140,7 @@ export function WorkDirectory({ projects, coverAvailability }: WorkDirectoryProp
           ),
       });
     }
-  }, [activeFilter, reduced, tier]);
+  }, [reduced, snapshotKey, tier]);
 
   const handleInspect = useCallback(
     (project: Project, anchorEl: HTMLElement | null, source: 'pointer' | 'focus') => {
@@ -142,15 +156,68 @@ export function WorkDirectory({ projects, coverAvailability }: WorkDirectoryProp
   let visibleCounter = 0;
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-10">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <ProjectFilter chips={chips} value={activeFilter} onChange={handleChange} />
-        <p className="font-mono text-xs text-text-dim tabular-nums" aria-live="polite">
-          Showing {visibleSlugs.size} of {projects.length}
-        </p>
+
+        <div className="flex items-center gap-4">
+          <p className="font-mono text-xs text-text-dim tabular-nums" aria-live="polite">
+            Showing {visibleSlugs.size} of {projects.length}
+          </p>
+
+          <div
+            role="group"
+            aria-label="Toggle layout view"
+            className="hidden items-center gap-2 md:flex"
+          >
+            <button
+              type="button"
+              aria-label="List view"
+              aria-pressed={layoutMode === 'list'}
+              onClick={() => handleLayoutChange('list')}
+              className={cn(
+                'liquid-btn inline-flex h-12 w-12 cursor-pointer items-center justify-center rounded-full border transition-colors',
+                layoutMode === 'list'
+                  ? 'border-[var(--c-dark-bg)] bg-[var(--c-dark-bg)] text-[var(--c-dark-text)]'
+                  : 'border-line bg-transparent text-text',
+              )}
+            >
+              <Icon name="list" size={16} />
+            </button>
+            <button
+              type="button"
+              aria-label="Grid view"
+              aria-pressed={layoutMode === 'grid'}
+              onClick={() => handleLayoutChange('grid')}
+              className={cn(
+                'liquid-btn inline-flex h-12 w-12 cursor-pointer items-center justify-center rounded-full border transition-colors',
+                layoutMode === 'grid'
+                  ? 'border-[var(--c-dark-bg)] bg-[var(--c-dark-bg)] text-[var(--c-dark-text)]'
+                  : 'border-line bg-transparent text-text',
+              )}
+            >
+              <Icon name="grid" size={16} />
+            </button>
+          </div>
+        </div>
       </div>
 
-      <ul ref={listRef} role="list" className="w-full">
+      {layoutMode === 'list' ? (
+        <div
+          aria-hidden="true"
+          className="hidden grid-cols-12 gap-6 px-6 pb-2 font-mono text-[0.7rem] tracking-[0.12em] text-text-dim uppercase md:grid"
+        >
+          <span className="col-span-6">Project</span>
+          <span className="col-span-3">Services</span>
+          <span className="col-span-3 text-right">Type &middot; Year</span>
+        </div>
+      ) : null}
+
+      <ul
+        ref={listRef}
+        role="list"
+        className={cn(layoutMode === 'grid' ? 'grid gap-x-8 gap-y-14 md:grid-cols-2' : 'w-full')}
+      >
         {projects.map((project) => {
           const isVisible = visibleSlugs.has(project.slug);
           const rowIndex = isVisible ? visibleCounter++ : project.order - 1;
@@ -159,6 +226,7 @@ export function WorkDirectory({ projects, coverAvailability }: WorkDirectoryProp
               key={project.slug}
               project={project}
               displayIndex={rowIndex}
+              layoutMode={layoutMode}
               hidden={!isVisible}
               hasRealCover={coverAvailability[project.slug] ?? false}
               prioritizeMobileThumb={isVisible && rowIndex === 0}
@@ -169,7 +237,11 @@ export function WorkDirectory({ projects, coverAvailability }: WorkDirectoryProp
         })}
       </ul>
 
-      <ProjectPreview active={activePreview} coverAvailability={coverAvailability} />
+      <ProjectPreview
+        projects={projects}
+        active={layoutMode === 'list' ? activePreview : null}
+        coverAvailability={coverAvailability}
+      />
     </div>
   );
 }

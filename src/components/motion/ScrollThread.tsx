@@ -101,7 +101,6 @@ export function ScrollThread() {
       const dotEl = headDotRef.current;
       if (!svg || !container || !pathEl || !dotEl) return;
 
-      // Ensure DrawSVGPlugin is referenced for bundler tree-shaking retention
       void DrawSVGPlugin;
 
       gsap.set(pathEl, { drawSVG: '0%' });
@@ -139,10 +138,10 @@ export function ScrollThread() {
       width="24"
       height={geometry.height || 1}
       viewBox={`0 0 24 ${Math.max(1, geometry.height)}`}
-      className="pointer-events-none absolute top-0 left-[max(0.25rem,calc((100%-var(--container))/2-1.5rem))] z-[var(--z-thread)] hidden select-none xl:block"
+      className="pointer-events-none absolute top-0 left-[max(0.25rem,calc((100%-var(--container))/2-1.5rem))] z-[var(--z-thread)] hidden select-none 2xl:block"
     >
-      {/* Faint structural guide */}
-      <path d={geometry.pathD} fill="none" stroke="rgba(236, 233, 226, 0.1)" strokeWidth="1" />
+      {/* Subtle architectural guide */}
+      <path d={geometry.pathD} fill="none" stroke="rgba(20, 21, 23, 0.14)" strokeWidth="1" />
 
       {/* Section anchor nodes */}
       {geometry.anchors.map((y, idx) => (
@@ -150,24 +149,32 @@ export function ScrollThread() {
           key={`${idx}-${y}`}
           cx="18"
           cy={y}
-          r="2.25"
-          fill="#030303"
-          stroke="rgba(200, 255, 74, 0.45)"
-          strokeWidth="1"
+          r="2.5"
+          fill="#f5f4f0"
+          stroke="rgba(20, 77, 57, 0.55)"
+          strokeWidth="1.25"
         />
       ))}
 
-      {/* Active signal stroke (scrubbed in Tier A, static subtle line in Tier B) */}
+      {/* Active signal stroke */}
       {tier === 'A' ? (
         <>
           <path
             ref={activePathRef}
             d={geometry.pathD}
             fill="none"
-            stroke="rgba(200, 255, 74, 0.65)"
+            stroke="#144d39"
+            strokeWidth="1.5"
+          />
+          <circle
+            ref={headDotRef}
+            cx="12"
+            cy="0"
+            r="4"
+            fill="#c8ff4a"
+            stroke="#141517"
             strokeWidth="1.25"
           />
-          <circle ref={headDotRef} cx="12" cy="0" r="3.5" fill="#c8ff4a" />
         </>
       ) : null}
     </svg>

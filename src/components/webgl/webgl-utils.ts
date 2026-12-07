@@ -105,8 +105,8 @@ void main() {
   float rippleCrest = ptrFalloff * rippleWave * clamp(uForce, 0.0, 1.5);
   float accentMix = clamp(max(pulseBand * 0.92, max(rippleCrest * 0.85, wanderGlow)), 0.0, 1.0);
 
-  vec3 bg = vec3(0.0118, 0.0118, 0.0118);
-  vec3 baseText = vec3(0.9255, 0.9137, 0.8863);
+  vec3 bg = vec3(0.1059, 0.1176, 0.1216);
+  vec3 baseText = vec3(0.9608, 0.9569, 0.9412);
   vec3 accent = vec3(0.7843, 1.0, 0.2902);
 
   float baseIntensity = mix(0.13, 0.24, n1 * uNoise + 0.25);

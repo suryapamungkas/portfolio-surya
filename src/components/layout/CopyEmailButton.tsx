@@ -63,7 +63,7 @@ export function CopyEmailButton({ className, label = 'Copy email' }: CopyEmailBu
         type="button"
         onClick={handleCopy}
         className={cn(
-          'inline-flex min-h-11 items-center gap-2 rounded-full border border-line bg-surface-1 px-4 py-2 font-mono text-[length:var(--fs-mono)] tracking-[0.02em] text-text transition-colors hover:border-accent/60 hover:text-accent',
+          'liquid-btn inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-full border border-line bg-transparent px-6 py-3 font-sans text-sm tracking-[-0.01em] text-text',
           className,
         )}
       >
@@ -76,9 +76,9 @@ export function CopyEmailButton({ className, label = 'Copy email' }: CopyEmailBu
         className={cn(
           'font-mono text-xs',
           status === 'copied'
-            ? 'text-accent'
+            ? 'text-accent-text'
             : status === 'failed'
-              ? 'text-danger'
+              ? 'text-danger-text'
               : 'visually-hidden',
         )}
       >

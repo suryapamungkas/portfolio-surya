@@ -59,6 +59,10 @@
 13. **Local Lighthouse CPU Calibration Disclosure (§9.4, §13.4):**
     - Lighthouse's default `cpuSlowdownMultiplier: 4` assumes a desktop host with `benchmarkIndex ≈ 2000` to model a Moto G4 (`benchmarkIndex ≈ 500`). On the local Windows development machine (`benchmarkIndex = 831–1121`), uncalibrated `4×` produces `benchmarkIndex ≈ 215` (~10× slowdown). `lighthouserc.json` retains standard settings for CI (`ubuntu-latest`), while `docs/QA_REPORT.md` logs both uncalibrated `4×` and Moto-G4-calibrated `1.8×` (`900 / 1.8 = 500`, Slow 4G `150 ms RTT / 1.6 Mbps`) results transparently.
 
+14. **"Quiet Signal Atelier" Multi-Surface Editorial Redesign:**
+    - Adopted a gallery-inspired light/dark architectural rhythm (Atmospheric `#1b1e1f` WebGL2 Signal Field Hero -> Warm Gallery Alabaster `#f5f4f0` body & work archive -> scroll-flattening curved dome -> Deep Obsidian `#141517` footer & numbered `/contact`) while preserving Surya Pamungkas's original visual identity: Electric Signal Lime (`#c8ff4a` / `#0d1200` ink, `16.8:1` on dark & button fills) paired with Deep Signal Forest (`#144d39`, `8.9:1` on light gallery surfaces via `--c-accent-text`), sculptural `SP` Signal Crest, Geist Sans + selective *Instrument Serif* italic emphasis, kinetic `HeroMarquee` with WCAG 2.2.2 pause control, vertical-filmstrip `ProjectPreview`, GSAP `Flip` List/Grid toggle on `/work`, right-anchored curved `<dialog>` navigation drawer (`100svh`, no `closedby="any"` per MWG `navigation-drawer` guide), `FloatingMenuOrb` with inline `linear()` spring physics, and dark Obsidian `/lab` bento cards.
+    - Placed `.liquid-btn`, `.floating-orb-trigger`, `.footer-curve-shell`, and `.footer-curve-dome` inside `@layer components` in `src/app/globals.css` so Tailwind CSS v4 utilities (`fixed`, `top-*`, `right-*`) maintain clean cascade precedence while liquid hover/focus ink flips reliably to high-contrast ink.
+
 ---
 
 ## 2. External `[VERIFY]` Confirmations

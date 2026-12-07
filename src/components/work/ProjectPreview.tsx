@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
-import type { gsap as GsapType } from 'gsap';
 import type { Project } from '@/content/schemas';
 import { loadGsap } from '@/lib/motion/gsap';
 import { MOTION_DURATIONS, MOTION_EASES } from '@/lib/motion/eases';
@@ -15,34 +14,41 @@ export interface ProjectPreviewState {
 }
 
 interface ProjectPreviewProps {
+  projects: readonly Project[];
   active: ProjectPreviewState | null;
   coverAvailability: Record<string, boolean>;
 }
 
-const CARD_WIDTH = 312;
-const CARD_HEIGHT = 228;
+const CARD_WIDTH = 384;
+const CARD_HEIGHT = 274;
 
 /**
- * Single shared floating project preview card (A07).
- * Follows fine pointers via gsap.quickTo or anchors beside keyboard-focused rows in Tier A.
- * Disabled on coarse pointers and in Tier B/C.
+ * Shared floating vertical-filmstrip project preview modal (A07).
+ * Slides vertically through project covers inside a dark gallery frame while trailing
+ * fine pointers with smooth inertia (0.44s), pairing with Cursor's tighter (0.18s) "View" orb.
+ * Anchors neatly beside keyboard-focused rows; disabled on coarse pointers and Tier B/C.
  */
-export function ProjectPreview({ active, coverAvailability }: ProjectPreviewProps) {
+export function ProjectPreview({ projects, active, coverAvailability }: ProjectPreviewProps) {
   const { tier, reduced } = useMotion();
   const cardRef = useRef<HTMLDivElement>(null);
-  const mediaInnerRef = useRef<HTMLDivElement>(null);
-  const gsapRef = useRef<typeof GsapType | null>(null);
   const xToRef = useRef<((value: number) => void) | null>(null);
   const yToRef = useRef<((value: number) => void) | null>(null);
-  const [lastProject, setLastProject] = useState<Project | null>(active?.project ?? null);
+  const hasMovedRef = useRef(false);
+  const [hasInteracted, setHasInteracted] = useState(false);
+  const [lastIndex, setLastIndex] = useState(0);
 
-  if (active?.project && active.project !== lastProject) {
-    setLastProject(active.project);
+  const activeIdx = active ? projects.findIndex((p) => p.slug === active.project.slug) : -1;
+  if (active && !hasInteracted) {
+    setHasInteracted(true);
   }
-  const displayedProject = active?.project ?? lastProject;
+  if (activeIdx >= 0 && activeIdx !== lastIndex) {
+    setLastIndex(activeIdx);
+  }
+  const currentIndex = activeIdx >= 0 ? activeIdx : lastIndex;
 
   useEffect(() => {
     if (tier !== 'A' || reduced) return;
+    if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
     const card = cardRef.current;
     if (!card) return;
 
@@ -51,28 +57,29 @@ export function ProjectPreview({ active, coverAvailability }: ProjectPreviewProp
 
     void loadGsap().then((gsap) => {
       if (cancelled || !cardRef.current) return;
-      gsapRef.current = gsap;
 
       gsap.set(card, {
         autoAlpha: 0,
-        clipPath: 'inset(0% 0% 100% 0%)',
+        scale: 0.15,
+        transformOrigin: '50% 50%',
       });
 
-      xToRef.current = gsap.quickTo(card, 'x', { duration: 0.32, ease: 'power3.out' });
-      yToRef.current = gsap.quickTo(card, 'y', { duration: 0.32, ease: 'power3.out' });
+      xToRef.current = gsap.quickTo(card, 'x', { duration: 0.44, ease: 'power3.out' });
+      yToRef.current = gsap.quickTo(card, 'y', { duration: 0.44, ease: 'power3.out' });
 
       const clampCoords = (rawX: number, rawY: number) => {
         const maxX = Math.max(16, window.innerWidth - CARD_WIDTH - 20);
-        const maxY = Math.max(76, window.innerHeight - CARD_HEIGHT - 20);
+        const maxY = Math.max(24, window.innerHeight - CARD_HEIGHT - 24);
         return {
           x: Math.max(16, Math.min(maxX, rawX)),
-          y: Math.max(76, Math.min(maxY, rawY)),
+          y: Math.max(24, Math.min(maxY, rawY)),
         };
       };
 
       const onPointerMove = (e: PointerEvent) => {
         if (e.pointerType === 'touch') return;
-        const { x, y } = clampCoords(e.clientX + 26, e.clientY - CARD_HEIGHT * 0.5);
+        hasMovedRef.current = true;
+        const { x, y } = clampCoords(e.clientX - CARD_WIDTH * 0.5, e.clientY - CARD_HEIGHT * 0.5);
         xToRef.current?.(x);
         yToRef.current?.(y);
       };
@@ -93,7 +100,6 @@ export function ProjectPreview({ active, coverAvailability }: ProjectPreviewProp
   useEffect(() => {
     if (tier !== 'A' || reduced) return;
     const card = cardRef.current;
-    const mediaInner = mediaInnerRef.current;
     if (!card) return;
 
     let cancelled = false;
@@ -104,7 +110,7 @@ export function ProjectPreview({ active, coverAvailability }: ProjectPreviewProp
       if (!active) {
         gsap.to(card, {
           autoAlpha: 0,
-          clipPath: 'inset(0% 0% 100% 0%)',
+          scale: 0.15,
           duration: MOTION_DURATIONS.fast,
           ease: MOTION_EASES.outQuad,
           overwrite: 'auto',
@@ -112,16 +118,21 @@ export function ProjectPreview({ active, coverAvailability }: ProjectPreviewProp
         return;
       }
 
-      if (active.source === 'focus' && active.anchorEl) {
+      if (active.anchorEl && (active.source === 'focus' || !hasMovedRef.current)) {
         const rect = active.anchorEl.getBoundingClientRect();
         const targetX = Math.max(
           16,
-          Math.min(window.innerWidth - CARD_WIDTH - 24, rect.right - CARD_WIDTH - 24),
+          Math.min(
+            window.innerWidth - CARD_WIDTH - 24,
+            active.source === 'focus'
+              ? rect.right - CARD_WIDTH - 24
+              : rect.left + rect.width * 0.5 - CARD_WIDTH * 0.5,
+          ),
         );
         const targetY = Math.max(
-          80,
+          24,
           Math.min(
-            window.innerHeight - CARD_HEIGHT - 20,
+            window.innerHeight - CARD_HEIGHT - 24,
             rect.top + rect.height * 0.5 - CARD_HEIGHT * 0.5,
           ),
         );
@@ -129,97 +140,67 @@ export function ProjectPreview({ active, coverAvailability }: ProjectPreviewProp
         yToRef.current?.(targetY);
       }
 
-      const revealCard = () => {
-        if (cancelled) return;
-        gsap.to(card, {
-          autoAlpha: 1,
-          clipPath: 'inset(0% 0% 0% 0%)',
-          duration: MOTION_DURATIONS.base,
-          ease: MOTION_EASES.outExpo,
-          overwrite: 'auto',
-        });
-        if (mediaInner) {
-          gsap.fromTo(
-            mediaInner,
-            { scale: 1.08 },
-            {
-              scale: 1,
-              duration: MOTION_DURATIONS.slow,
-              ease: MOTION_EASES.outExpo,
-              overwrite: 'auto',
-            },
-          );
-        }
-      };
-
-      const hasCover = coverAvailability[active.project.slug] ?? false;
-
-      if (hasCover && typeof window !== 'undefined') {
-        const preloaderImg = new window.Image();
-        preloaderImg.src = active.project.media.cover.src;
-        if (typeof preloaderImg.decode === 'function') {
-          void preloaderImg
-            .decode()
-            .catch(() => {})
-            .finally(() => {
-              if (!cancelled) revealCard();
-            });
-        } else {
-          revealCard();
-        }
-      } else {
-        revealCard();
-      }
+      gsap.to(card, {
+        autoAlpha: 1,
+        scale: 1,
+        duration: MOTION_DURATIONS.base,
+        ease: MOTION_EASES.outExpo,
+        overwrite: 'auto',
+      });
     });
 
     return () => {
       cancelled = true;
     };
-  }, [active, coverAvailability, reduced, tier]);
+  }, [active, reduced, tier]);
 
   if (tier !== 'A' || reduced) {
     return null;
   }
 
-  const hasCover = displayedProject ? (coverAvailability[displayedProject.slug] ?? false) : false;
-
   return (
     <div
       ref={cardRef}
       aria-hidden="true"
-      className="pointer-events-none fixed top-0 left-0 z-[var(--z-header)] hidden w-[312px] overflow-hidden rounded-[var(--r-md)] border border-line bg-surface-1 opacity-0 shadow-2xl md:block"
+      data-surface="dark"
+      style={{ width: CARD_WIDTH, height: CARD_HEIGHT }}
+      className="pointer-events-none fixed top-0 left-0 z-[var(--z-header)] hidden overflow-hidden rounded-[var(--r-md)] border border-white/12 bg-[var(--c-dark-bg)] p-4 opacity-0 shadow-[0_28px_70px_rgb(0_0_0/0.38)] will-change-transform lg:block"
     >
-      {displayedProject ? (
-        <div>
-          <div className="relative aspect-[16/10] w-full overflow-hidden bg-bg">
-            <div ref={mediaInnerRef} className="h-full w-full">
-              {hasCover ? (
-                <Image
-                  src={displayedProject.media.cover.src}
-                  alt=""
-                  width={displayedProject.media.cover.width}
-                  height={displayedProject.media.cover.height}
-                  sizes="312px"
-                  className="h-full w-full object-cover"
-                />
-              ) : (
-                <div className="signal-grid-bg flex h-full w-full flex-col justify-between p-4">
-                  <span className="font-mono text-[0.68rem] tracking-[0.04em] text-accent uppercase">
-                    Case {String(displayedProject.order).padStart(2, '0')}
-                  </span>
-                  <span className="font-mono text-xs text-text-dim">
-                    {displayedProject.stack.slice(0, 3).join(' · ')}
-                  </span>
+      <div className="relative h-full w-full overflow-hidden rounded-[8px] bg-[#1b1e1f]">
+        {hasInteracted ? (
+          <div
+            className="h-full w-full transition-transform duration-500 ease-[var(--ease-in-out-quart)] will-change-transform"
+            style={{ transform: `translate3d(0, -${currentIndex * 100}%, 0)` }}
+          >
+            {projects.map((project) => {
+              const hasCover = coverAvailability[project.slug] ?? false;
+              return (
+                <div key={project.slug} className="relative h-full w-full shrink-0">
+                  {hasCover ? (
+                    <Image
+                      src={project.media.cover.src}
+                      alt=""
+                      width={project.media.cover.width}
+                      height={project.media.cover.height}
+                      sizes="360px"
+                      className="h-full w-full object-cover"
+                    />
+                  ) : (
+                    <div className="signal-grid-bg flex h-full w-full flex-col justify-between p-5">
+                      <span className="font-mono text-xs tracking-[0.06em] text-accent uppercase">
+                        Case {String(project.order).padStart(2, '0')}
+                      </span>
+                      <span className="font-mono text-xs text-[var(--c-dark-dim)]">
+                        {project.stack.slice(0, 3).join(' · ')}
+                      </span>
+                    </div>
+                  )}
                 </div>
-              )}
-            </div>
+              );
+            })}
           </div>
-          <div className="flex items-center justify-between gap-3 border-t border-line bg-surface-1 px-4 py-2.5 font-mono text-[0.72rem]">
-            <span className="truncate text-text">{displayedProject.title}</span>
-            <span className="shrink-0 text-accent tabular-nums">{displayedProject.year}</span>
-          </div>
-        </div>
-      ) : null}
+        ) : null}
+      </div>
     </div>
   );
 }

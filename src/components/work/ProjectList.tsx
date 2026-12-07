@@ -12,7 +12,7 @@ interface ProjectListProps {
 }
 
 /**
- * Single semantic list of project case studies (R11) with shared hover/focus ProjectPreview (A07).
+ * Single semantic list of project case studies (R11) with shared hover/focus filmstrip ProjectPreview (A07).
  */
 export function ProjectList({ projects, coverAvailability = {}, hiddenSlugs }: ProjectListProps) {
   const [activePreview, setActivePreview] = useState<ProjectPreviewState | null>(null);
@@ -37,13 +37,18 @@ export function ProjectList({ projects, coverAvailability = {}, hiddenSlugs }: P
             project={project}
             displayIndex={index}
             hasRealCover={coverAvailability[project.slug] ?? false}
+            prioritizeMobileThumb={index === 0}
             hidden={hiddenSlugs ? hiddenSlugs.has(project.slug) : false}
             onInspect={handleInspect}
             onLeave={handleLeave}
           />
         ))}
       </ul>
-      <ProjectPreview active={activePreview} coverAvailability={coverAvailability} />
+      <ProjectPreview
+        projects={projects}
+        active={activePreview}
+        coverAvailability={coverAvailability}
+      />
     </>
   );
 }

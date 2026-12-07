@@ -36,8 +36,8 @@ const geistMono = Geist_Mono({
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
-  themeColor: '#030303',
-  colorScheme: 'dark',
+  themeColor: '#141517',
+  colorScheme: 'light dark',
 };
 
 export const metadata: Metadata = {
@@ -96,7 +96,7 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
         <JsonLd data={buildPersonJsonLd()} />
         <JsonLd data={buildWebSiteJsonLd()} />
       </head>
-      <body className="flex min-h-dvh flex-col bg-bg text-text antialiased">
+      <body className="flex min-h-dvh flex-col bg-[var(--c-light-bg)] text-[var(--c-light-text)] antialiased">
         <div id="boot" aria-hidden="true" inert />
         <SiteShell footer={<Footer />} paletteProjects={paletteProjects}>
           {children}

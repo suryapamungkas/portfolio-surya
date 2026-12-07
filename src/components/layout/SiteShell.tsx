@@ -9,6 +9,7 @@ import { TransitionProvider } from '@/components/motion/TransitionProvider';
 import { Preloader } from '@/components/motion/Preloader';
 import { SkipLink } from '@/components/layout/SkipLink';
 import { Header } from '@/components/layout/Header';
+import { FloatingMenuOrb } from '@/components/layout/FloatingMenuOrb';
 import { ErrorBoundary } from '@/components/ui/ErrorBoundary';
 import type { PaletteProjectEntry } from '@/components/cmdk/CommandPalette';
 
@@ -41,8 +42,8 @@ function isEditableElement(target: EventTarget | null): boolean {
 }
 
 /**
- * Composes global motion providers, preloader, sticky header, mobile menu dialog,
- * lazy custom cursor, lazy command palette, and server footer.
+ * Composes global motion providers, curved preloader, adaptive header, floating scroll menu orb,
+ * curved side navigation drawer, lazy custom cursor, lazy command palette, and server footer.
  */
 export function SiteShell({ children, footer, paletteProjects }: SiteShellProps) {
   const [menuMounted, setMenuMounted] = useState(false);
@@ -62,7 +63,13 @@ export function SiteShell({ children, footer, paletteProjects }: SiteShellProps)
     setMenuMounted(true);
     setMenuOpen(true);
   }, []);
+
   const handleCloseMenu = useCallback(() => setMenuOpen(false), []);
+
+  const handleToggleMenu = useCallback(() => {
+    setMenuMounted(true);
+    setMenuOpen((prev) => !prev);
+  }, []);
 
   const handleOpenPalette = useCallback(() => {
     if (typeof document !== 'undefined' && document.activeElement instanceof HTMLElement) {
@@ -123,7 +130,14 @@ export function SiteShell({ children, footer, paletteProjects }: SiteShellProps)
             onOpenPalette={handleOpenPalette}
             menuOpen={menuOpen}
           />
-          {menuMounted ? <DynamicMenuOverlay open={menuOpen} onClose={handleCloseMenu} /> : null}
+          <FloatingMenuOrb menuOpen={menuOpen} onToggleMenu={handleToggleMenu} />
+          {menuMounted ? (
+            <DynamicMenuOverlay
+              open={menuOpen}
+              onClose={handleCloseMenu}
+              onOpenPalette={handleOpenPalette}
+            />
+          ) : null}
           <main id="main" tabIndex={-1} className="relative flex-1 outline-none">
             {children}
           </main>

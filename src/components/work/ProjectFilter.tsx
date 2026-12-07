@@ -10,11 +10,11 @@ interface ProjectFilterProps {
 }
 
 /**
- * Accessible filter chip bar using aria-pressed toggle buttons with item counts.
+ * Accessible liquid-fill filter pill bar with superscript item counts and aria-pressed state.
  */
 export function ProjectFilter({ chips, value, onChange }: ProjectFilterProps) {
   return (
-    <div role="group" aria-label="Filter projects by category" className="flex flex-wrap gap-2">
+    <div role="group" aria-label="Filter projects by category" className="flex flex-wrap gap-2.5">
       {chips.map((chip) => {
         const active = chip.value === value;
         return (
@@ -24,16 +24,21 @@ export function ProjectFilter({ chips, value, onChange }: ProjectFilterProps) {
             aria-pressed={active}
             onClick={() => onChange(chip.value)}
             className={cn(
-              'inline-flex min-h-11 items-center gap-2 rounded-full border px-4 py-2 font-mono text-xs tracking-[0.02em] transition-colors',
+              'liquid-btn inline-flex min-h-12 cursor-pointer items-center gap-1 rounded-full border px-6 py-2.5 text-sm font-normal tracking-[-0.01em] transition-colors',
               active
-                ? 'border-accent bg-accent text-accent-ink'
-                : 'border-line bg-surface-1 text-text-dim hover:border-text/40 hover:text-text',
+                ? 'border-[var(--c-dark-bg)] bg-[var(--c-dark-bg)] text-[var(--c-dark-text)]'
+                : 'border-line bg-transparent text-text',
             )}
           >
             <span>{chip.label}</span>
-            <span className={cn('tabular-nums', active ? 'text-accent-ink/80' : 'text-text-dim')}>
-              ({chip.count})
-            </span>
+            <sup
+              className={cn(
+                'ml-0.5 font-mono text-[0.7rem] tabular-nums',
+                active ? 'text-accent' : 'text-text-dim',
+              )}
+            >
+              {chip.count}
+            </sup>
           </button>
         );
       })}
