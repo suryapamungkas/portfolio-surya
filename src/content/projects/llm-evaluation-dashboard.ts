@@ -52,6 +52,6 @@ export const llmEvaluationDashboard: Project = {
     },
   },
   accent: '#c8ff4a',
-  featured: true,
-  order: 3,
+  featured: false,
+  order: 10,
 };

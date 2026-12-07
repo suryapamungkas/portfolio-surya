@@ -1,3 +1,4 @@
+import Image from 'next/image';
 import { siteConfig } from '@/content/site.config';
 import { featuredProjects, projects } from '@/content/projects';
 import { certifications } from '@/content/certifications';
@@ -17,46 +18,47 @@ import { Icon } from '@/components/ui/Icon';
 const STACK_TICKER_ITEMS = [
   'Next.js 16 App Router',
   'TypeScript Strict',
-  'FastAPI & Python',
-  'LangGraph & Hybrid RAG',
-  'pgvector & BM25',
+  'Python & FastAPI',
+  'Generative AI & RAG',
+  'Machine & Deep Learning',
+  'Google Cloud & Docker',
+  'Prisma & PostgreSQL',
   'Laravel & MySQL',
   'Go Concurrent CLI',
-  'LiteRT On-Device ML',
   'WebGL2 Shaders',
-  'Prometheus & MLflow',
 ] as const;
 
 const CAPABILITIES = [
   {
     title: 'Product Engineering',
     description:
-      'Accessible TypeScript interfaces, server-rendered Next.js applications, Laravel back-ends, and concurrent Go CLI utilities.',
-    tools: ['Next.js 16', 'React 19', 'TypeScript', 'Laravel 10', 'Go'],
+      'Accessible TypeScript interfaces, server-rendered Next.js applications, Prisma/Laravel back-ends, Chrome extensions, and concurrent Go CLI utilities.',
+    tools: ['Next.js 16', 'React 19', 'TypeScript', 'Prisma', 'Laravel 10', 'Go'],
     proof: [
-      { label: 'Penagihan Piutang Agent', href: '/work/penagihan-piutang' },
-      { label: 'TrustChain UMKM', href: '/work/trust-chain' },
-      { label: 'Vehicle Reservation System', href: '/work/vehicle-reservation-system' },
+      { label: 'BaruLagi Marketplace', href: '/work/baru-lagi' },
+      { label: 'LexIndonesia & MV3 Extension', href: '/work/lexindonesia-legal-platform' },
+      { label: 'Traveloop Route Planner', href: '/work/traveloop' },
     ],
   },
   {
     title: 'AI & Data',
     description:
-      'Layout-aware OCR, hybrid BM25 and pgvector retrieval, LLM evaluation harnesses, and offline on-device inference.',
-    tools: ['FastAPI', 'LangGraph', 'pgvector', 'LiteRT / TFLite', 'Transformers.js'],
+      'Layout-aware OCR, hybrid BM25 and pgvector retrieval, LangGraph agents, LLM evaluation harnesses, and offline on-device inference.',
+    tools: ['Python', 'FastAPI', 'LangGraph', 'pgvector', 'TensorFlow.js', 'Transformers.js'],
     proof: [
       { label: 'Document Intelligence Pipeline', href: '/work/document-intelligence-pipeline' },
-      { label: 'LLM Evaluation Dashboard', href: '/work/llm-evaluation-dashboard' },
-      { label: 'FoodLens', href: '/work/food-lens' },
+      { label: 'Penagihan Piutang Agent', href: '/work/penagihan-piutang' },
+      { label: 'Smart Vegetable Detector', href: '/work/smart-vegetable-detector' },
     ],
   },
   {
     title: 'Cloud & Delivery',
     description:
-      'Reproducible model pipelines, containerized services, Prometheus and Grafana metrics, and automated test gates.',
-    tools: ['Docker', 'MLflow', 'GitHub Actions', 'Prometheus', 'PostgreSQL / SQLite'],
+      'Google Cloud back-end foundations, reproducible ML pipelines, containerized services, Prometheus metrics, and automated test gates.',
+    tools: ['Google Cloud', 'Docker', 'MLflow', 'GitHub Actions', 'Prometheus', 'PostgreSQL'],
     proof: [
       { label: 'Wine Quality MLOps Pipeline', href: '/work/end-to-end-mlops-wine-quality' },
+      { label: 'TrustChain UMKM', href: '/work/trust-chain' },
       { label: 'gocheck CLI', href: '/work/gocheck' },
     ],
   },
@@ -64,12 +66,13 @@ const CAPABILITIES = [
 
 export default function HomePage() {
   const coverAvailability = getCoverAvailability(featuredProjects);
+  const highlightedCerts = certifications.slice(0, 6);
 
   return (
     <div className="relative bg-[var(--c-light-bg)] text-[var(--c-light-text)]">
       <ScrollThreadLazy />
 
-      {/* 1. Atmospheric Dark Hero with WebGL2 Signal Field, SP Crest, and Kinetic Marquee */}
+      {/* 1. Atmospheric Dark Hero with WebGL2 Signal Field, Portrait Medallion, and Kinetic Marquee */}
       <section
         data-section="hero"
         data-surface="dark"
@@ -77,67 +80,85 @@ export default function HomePage() {
       >
         <SignalFieldLazy />
 
-        {/* Original Sculptural SP Signal Crest (replaces portrait photo with architectural monogram) */}
+        {/* Subtle full-canvas calibration crosshair behind middle row */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 flex items-center justify-center overflow-hidden"
         >
           <svg
-            viewBox="0 0 600 600"
-            className="h-[min(78vw,540px)] w-[min(78vw,540px)] opacity-75"
+            viewBox="0 0 640 640"
+            className="h-[min(86vw,580px)] w-[min(86vw,580px)] opacity-70"
             fill="none"
           >
-            <circle cx="300" cy="300" r="248" stroke="rgba(245,244,240,0.08)" strokeWidth="1" />
+            <circle cx="320" cy="320" r="286" stroke="rgba(245,244,240,0.07)" strokeWidth="1" />
             <circle
-              cx="300"
-              cy="300"
-              r="186"
-              stroke="rgba(245,244,240,0.11)"
+              cx="320"
+              cy="320"
+              r="214"
+              stroke="rgba(245,244,240,0.1)"
               strokeWidth="1"
               strokeDasharray="4 8"
             />
-            <circle cx="300" cy="300" r="122" stroke="rgba(200,255,74,0.16)" strokeWidth="1" />
-            <path d="M300 32V568M32 300H568" stroke="rgba(245,244,240,0.06)" strokeWidth="1" />
-            <path
-              d="M276 248c0-17-14-29-37-29-23 0-38 11-38 28 0 18 16 25 40 31 30 8 52 19 52 47 0 30-25 49-61 49-34 0-58-17-61-45h27c3 15 15 23 34 23 21 0 34-10 34-25 0-16-13-22-39-29-30-8-52-19-52-49 0-30 24-49 61-49 34 0 56 17 59 48h-19Z"
-              stroke="rgba(245,244,240,0.22)"
-              strokeWidth="1.5"
-            />
-            <path
-              d="M326 204h58c36 0 58 20 58 53s-22 53-58 53h-33v61h-25V204Zm25 84h31c22 0 35-11 35-31s-13-31-35-31h-31v62Z"
-              stroke="rgba(245,244,240,0.22)"
-              strokeWidth="1.5"
-            />
-            <circle cx="428" cy="364" r="8" fill="#c8ff4a" fillOpacity="0.85" />
-            <circle cx="428" cy="364" r="18" stroke="rgba(200,255,74,0.3)" strokeWidth="1" />
+            <circle cx="320" cy="320" r="168" stroke="rgba(200,255,74,0.18)" strokeWidth="1" />
+            <path d="M320 20V620M20 320H620" stroke="rgba(245,244,240,0.05)" strokeWidth="1" />
           </svg>
         </div>
 
-        {/* Middle Asymmetric Studio Row: Left Surabaya Half-Pill & Right Role Block */}
-        <div className="relative z-10 mx-auto my-auto flex w-full max-w-[var(--container)] flex-col items-start justify-between gap-10 px-[var(--gutter)] py-10 sm:py-16 lg:flex-row lg:items-center">
+        {/* Middle Asymmetric Studio Row: Surabaya Pill | Portrait Medallion | Role Block */}
+        <div className="relative z-10 mx-auto my-auto grid w-full max-w-[var(--container)] grid-cols-1 items-center gap-10 px-[var(--gutter)] py-10 sm:py-14 lg:grid-cols-12 lg:gap-8">
           {/* Left Floating Location Pill */}
-          <div className="inline-flex items-center gap-5 rounded-full border border-white/12 bg-[var(--c-dark-bg)]/92 py-3 pr-3 pl-6 shadow-[0_18px_40px_rgb(0_0_0/0.35)] backdrop-blur-sm lg:-ml-[var(--gutter)] lg:rounded-l-none lg:border-l-0 lg:pl-[var(--gutter)]">
-            <div className="space-y-0.5">
-              <p className="text-sm font-normal leading-tight text-[var(--c-dark-text)]">
-                Located in
-                <br />
-                Surabaya, ID
-              </p>
-              <p className="font-mono text-[0.68rem] tracking-[0.06em] text-[var(--c-dark-dim)]">
-                07&deg;15&apos;S · 112&deg;45&apos;E
-              </p>
+          <div className="order-2 flex justify-start lg:order-1 lg:col-span-4">
+            <div className="inline-flex items-center gap-5 rounded-full border border-white/12 bg-[var(--c-dark-bg)]/92 py-3 pr-3 pl-6 shadow-[0_18px_40px_rgb(0_0_0/0.35)] backdrop-blur-sm lg:-ml-[var(--gutter)] lg:rounded-l-none lg:border-l-0 lg:pl-[var(--gutter)]">
+              <div className="space-y-0.5">
+                <p className="text-sm font-normal leading-tight text-[var(--c-dark-text)]">
+                  Located in
+                  <br />
+                  Surabaya, ID
+                </p>
+                <p className="font-mono text-[0.68rem] tracking-[0.06em] text-[var(--c-dark-dim)]">
+                  07&deg;15&apos;S · 112&deg;45&apos;E
+                </p>
+              </div>
+              <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/10 text-accent">
+                <Icon name="globe" size={26} className="globe-spin" />
+              </span>
             </div>
-            <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/10 text-accent">
-              <Icon name="globe" size={26} className="globe-spin" />
-            </span>
+          </div>
+
+          {/* Center Monochrome Portrait Medallion framed inside Signal Ring */}
+          <div className="order-1 flex justify-center lg:order-2 lg:col-span-4">
+            <div className="relative flex items-center justify-center">
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute -inset-3 rounded-full border border-white/12"
+              />
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute top-4 right-2 z-20 h-3 w-3 rounded-full border-2 border-[var(--c-dark-hero)] bg-accent shadow-[0_0_16px_rgba(200,255,74,0.75)]"
+              />
+              <div className="relative h-52 w-52 overflow-hidden rounded-full border-2 border-white/20 bg-[var(--c-dark-bg)] shadow-[0_28px_72px_rgb(0_0_0/0.55)] sm:h-64 sm:w-64 lg:h-72 lg:w-72">
+                <Image
+                  src={siteConfig.portrait.src}
+                  alt={siteConfig.portrait.alt}
+                  width={siteConfig.portrait.width}
+                  height={siteConfig.portrait.height}
+                  priority
+                  fetchPriority="high"
+                  placeholder={siteConfig.portrait.blurDataURL ? 'blur' : 'empty'}
+                  blurDataURL={siteConfig.portrait.blurDataURL}
+                  sizes="(max-width: 640px) 208px, (max-width: 1024px) 256px, 288px"
+                  className="h-full w-full object-cover object-top contrast-[1.06] brightness-[0.96]"
+                />
+              </div>
+            </div>
           </div>
 
           {/* Right Diagonal Arrow + Editorial Role Block */}
-          <div className="max-w-md space-y-5 lg:text-left">
+          <div className="order-3 max-w-md space-y-4 lg:col-span-4 lg:justify-self-end">
             <Icon name="arrow-down-right" size={26} className="text-accent" />
-            <div className="space-y-1 text-2xl font-normal leading-[1.2] tracking-[-0.02em] text-[var(--c-dark-text)] sm:text-[2rem]">
+            <div className="space-y-1 text-2xl font-normal leading-[1.2] tracking-[-0.02em] text-[var(--c-dark-text)] sm:text-[1.95rem]">
               <p>Full Stack Developer</p>
-              <p className="text-[var(--c-dark-text)]/80">AI-Powered Products</p>
+              <p className="text-[var(--c-dark-text)]/80">&amp; AI Engineer</p>
             </div>
             <p className="max-w-[38ch] text-sm leading-relaxed text-[var(--c-dark-dim)]">
               {siteConfig.heroStatement}
@@ -159,27 +180,70 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 2. Warm Gallery Intro + Overlapping Magnetic "About me" Orb */}
+      {/* 2. Warm Gallery Intro + Personal Quote + Overlapping Magnetic "About me" Orb */}
       <section data-section="intro" className="py-[var(--section-y)]">
         <div className="mx-auto max-w-[var(--container)] px-[var(--gutter)]">
           <div className="grid items-start gap-12 lg:grid-cols-12 lg:gap-16">
-            <div className="lg:col-span-7 xl:col-span-8">
+            <div className="space-y-8 lg:col-span-7 xl:col-span-8">
               <Reveal variant="scrub-words">
-                <p className="font-sans text-[length:clamp(1.6rem,2.7vw,2.65rem)] font-normal leading-[1.28] tracking-[-0.02em] text-[var(--c-light-text)]">
+                <p className="font-sans text-[length:clamp(1.55rem,2.6vw,2.55rem)] font-normal leading-[1.28] tracking-[-0.02em] text-[var(--c-light-text)]">
                   {siteConfig.introStatement}
                 </p>
               </Reveal>
+
+              <blockquote className="border-l-2 border-accent-text pl-5 font-display text-xl text-[var(--c-light-text)] italic sm:text-2xl">
+                &ldquo;{siteConfig.personalQuote}&rdquo;
+              </blockquote>
+
+              <dl className="grid max-w-2xl grid-cols-3 gap-6 border-t border-line pt-6">
+                <div>
+                  <dt className="font-mono text-[0.7rem] tracking-[0.08em] text-[var(--c-light-dim)] uppercase">
+                    Builds
+                  </dt>
+                  <dd className="mt-1 font-sans text-2xl font-normal text-[var(--c-light-text)] tabular-nums sm:text-3xl">
+                    {projects.length}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="font-mono text-[0.7rem] tracking-[0.08em] text-[var(--c-light-dim)] uppercase">
+                    Credentials
+                  </dt>
+                  <dd className="mt-1 font-sans text-2xl font-normal text-[var(--c-light-text)] tabular-nums sm:text-3xl">
+                    {certifications.length}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="font-mono text-[0.7rem] tracking-[0.08em] text-[var(--c-light-dim)] uppercase">
+                    Active since
+                  </dt>
+                  <dd className="mt-1 font-sans text-2xl font-normal text-[var(--c-light-text)] tabular-nums sm:text-3xl">
+                    {siteConfig.experienceStartYear}
+                  </dd>
+                </div>
+              </dl>
             </div>
 
-            <div className="flex flex-col items-start justify-between gap-10 lg:col-span-5 xl:col-span-4">
+            <div className="flex flex-col items-start justify-between gap-8 lg:col-span-5 xl:col-span-4">
               <Reveal variant="fade" delay={0.1}>
                 <p className="max-w-[34ch] text-base leading-relaxed text-[var(--c-light-dim)]">
-                  Combining clean full-stack architecture, layout-aware document intelligence, and
-                  calm interaction craft to ship software teams can trust in production.
+                  Completed a Full Stack Developer internship at PT Pegiat Ekspor Nusantara and
+                  reached National Semi-Finalist at DIGDAYA X HACKATHON 2026.
                 </p>
               </Reveal>
 
-              <div className="pt-2 lg:self-end">
+              <div className="flex flex-wrap items-center gap-6 pt-2 lg:w-full lg:justify-between">
+                {siteConfig.hasResumePdf ? (
+                  <a
+                    href="/resume.pdf"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex min-h-11 items-center gap-2 font-mono text-xs tracking-[0.04em] text-accent-text uppercase underline decoration-accent-text/40 underline-offset-6 transition-colors hover:decoration-accent-text"
+                  >
+                    <span>Download CV (PDF)</span>
+                    <Icon name="arrow-up-right" size={14} />
+                  </a>
+                ) : null}
+
                 <MagneticButton href="/about" transitionLabel="About" shape="orb" variant="primary">
                   <span>About me</span>
                 </MagneticButton>
@@ -203,7 +267,8 @@ export default function HomePage() {
               </h2>
             </div>
             <p className="font-mono text-xs text-[var(--c-light-dim)]">
-              06 featured &middot; {projects.length} total builds
+              {String(featuredProjects.length).padStart(2, '0')} featured &middot; {projects.length}{' '}
+              total builds
             </p>
           </div>
 
@@ -220,7 +285,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 4. Capabilities & Process on Light Gallery Grid */}
+      {/* 4. Capabilities on Light Gallery Grid */}
       <section data-section="capabilities" className="border-t border-line py-[var(--section-y)]">
         <div className="mx-auto max-w-[var(--container)] space-y-16 px-[var(--gutter)]">
           <div className="max-w-3xl">
@@ -340,37 +405,64 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Conditional Verified Credentials */}
-      {certifications.length > 0 ? (
+      {/* 6. Verified Credentials Highlight (6 of 17 shown, full list on /about#credentials) */}
+      {highlightedCerts.length > 0 ? (
         <section
           data-section="certifications"
           className="border-t border-line py-[var(--section-y)]"
         >
-          <div className="mx-auto max-w-[var(--container)] space-y-8 px-[var(--gutter)]">
-            <p className="font-mono text-xs tracking-[0.12em] text-accent-text uppercase">
-              Verified credentials
-            </p>
-            <ul role="list" className="divide-y divide-line border-y border-line">
-              {certifications.map((cert) => (
+          <div className="mx-auto max-w-[var(--container)] space-y-10 px-[var(--gutter)]">
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <div>
+                <p className="font-mono text-xs tracking-[0.12em] text-accent-text uppercase">
+                  Verified credentials
+                </p>
+                <h2 className="mt-2 font-sans text-[length:var(--fs-h2)] font-normal leading-[1.08] tracking-[-0.03em] text-[var(--c-light-text)]">
+                  Certifications &amp;{' '}
+                  <em className="font-display font-normal text-accent-text italic">validation</em>
+                </h2>
+              </div>
+
+              <TransitionLink
+                href="/about#credentials"
+                transitionLabel="About"
+                className="inline-flex min-h-11 items-center gap-2 font-mono text-xs tracking-[0.04em] text-accent-text uppercase underline decoration-accent-text/40 underline-offset-6 transition-colors hover:decoration-accent-text"
+              >
+                <span>All {certifications.length} credentials</span>
+                <Icon name="arrow-right" size={14} />
+              </TransitionLink>
+            </div>
+
+            <ul role="list" className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+              {highlightedCerts.map((cert) => (
                 <li
                   key={cert.credentialUrl}
-                  className="flex flex-wrap items-center justify-between gap-4 py-4"
+                  className="flex flex-col justify-between rounded-[var(--r-md)] border border-line bg-surface-1 p-6"
                 >
                   <div>
-                    <p className="font-sans text-xl text-[var(--c-light-text)]">{cert.name}</p>
-                    <p className="font-mono text-xs text-[var(--c-light-dim)]">
-                      {cert.issuer} &middot; {cert.issued}
+                    <p className="font-mono text-[0.7rem] tracking-[0.08em] text-accent-text uppercase">
+                      {cert.issuer}
                     </p>
+                    <h3 className="mt-2 font-sans text-lg font-normal leading-snug text-[var(--c-light-text)]">
+                      {cert.name}
+                    </h3>
                   </div>
-                  <a
-                    href={cert.credentialUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex min-h-11 items-center gap-1.5 font-mono text-xs text-accent-text underline underline-offset-4"
-                  >
-                    <span>Verify</span>
-                    <Icon name="arrow-up-right" size={14} />
-                  </a>
+
+                  <div className="mt-6 flex items-center justify-between gap-3 border-t border-line pt-4">
+                    <span className="font-mono text-xs text-[var(--c-light-dim)] tabular-nums">
+                      {cert.issued}
+                    </span>
+                    <a
+                      href={cert.credentialUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`Verify ${cert.name} issued by ${cert.issuer}`}
+                      className="inline-flex min-h-9 items-center gap-1.5 font-mono text-xs text-accent-text underline decoration-accent-text/40 underline-offset-4 hover:decoration-accent-text"
+                    >
+                      <span>Verify</span>
+                      <Icon name="arrow-up-right" size={13} />
+                    </a>
+                  </div>
                 </li>
               ))}
             </ul>
@@ -378,7 +470,7 @@ export default function HomePage() {
         </section>
       ) : null}
 
-      {/* 6. Interactive Lab — Dark Obsidian Bento Showcase (Original Differentiator) */}
+      {/* 7. Interactive Lab — Dark Obsidian Bento Showcase (Original Differentiator) */}
       <section data-section="lab" className="pb-[var(--section-y)]">
         <div className="mx-auto max-w-[var(--container)] px-[var(--gutter)]">
           <div

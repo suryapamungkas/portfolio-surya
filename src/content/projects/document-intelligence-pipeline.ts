@@ -64,5 +64,5 @@ export const documentIntelligencePipeline: Project = {
   },
   accent: '#c8ff4a',
   featured: true,
-  order: 1,
+  order: 2,
 };

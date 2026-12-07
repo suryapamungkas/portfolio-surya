@@ -32,6 +32,7 @@ export const ProjectSchema = z.object({
   problem: z.string().min(1),
   solution: z.string().min(1),
   outcome: z.string().min(1),
+  features: z.array(z.string().min(1)).optional(),
   decisions: z
     .array(
       z.object({
@@ -83,7 +84,7 @@ export const ExperienceItemSchema = z.object({
   period: z.string().min(1),
   title: z.string().min(1),
   organization: z.string().min(1),
-  kind: z.enum(['experience', 'education', 'publication']),
+  kind: z.enum(['experience', 'education', 'achievement', 'publication']),
   summary: z.string().min(1),
   url: z.string().url().optional(),
 });

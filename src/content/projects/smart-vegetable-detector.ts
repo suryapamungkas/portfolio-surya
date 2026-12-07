@@ -17,6 +17,12 @@ export const smartVegetableDetector: Project = {
     'Ran custom TensorFlow.js vision models on WebGPU/WebGL with a live FPS and confidence readout, paired with quantized ONNX LaMini-Flan-T5-77M via Transformers.js to generate persona-styled facts completely in the browser, backed by Workbox Service Worker caching.',
   outcome:
     'Deployed browser PWA operating privately offline after initial shell and model caching, structured under clean Model-View-Presenter separation.',
+  features: [
+    'Real-time client-side vegetable classification running TensorFlow.js in the browser',
+    'On-device nutritional fun-fact generation powered by Transformers.js (LaMini-Flan-T5)',
+    'Offline-capable Progressive Web App (PWA) backed by Workbox service workers',
+    'WebGPU hardware-accelerated inference keeping camera frames private on the device',
+  ],
   decisions: [
     {
       title: 'In-browser ONNX language generation',
@@ -45,12 +51,12 @@ export const smartVegetableDetector: Project = {
   media: {
     cover: {
       src: '/media/projects/smart-vegetable-detector/cover.webp',
-      alt: 'Abstract geometric artwork representing Smart Vegetable Detector: organic botanical contour emerging from a fine grid with a chartreuse recognition reticle.',
+      alt: 'Smart Vegetable Detector offline PWA interface showing live camera input, confidence meter, and on-device AI Fun Fact generator.',
       width: 1600,
       height: 1000,
     },
   },
   accent: '#c8ff4a',
-  featured: true,
-  order: 5,
+  featured: false,
+  order: 9,
 };

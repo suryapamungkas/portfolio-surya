@@ -51,6 +51,6 @@ export const endToEndMlopsWineQuality: Project = {
     },
   },
   accent: '#c8ff4a',
-  featured: true,
-  order: 4,
+  featured: false,
+  order: 11,
 };

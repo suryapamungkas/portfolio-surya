@@ -53,5 +53,5 @@ export const eduSnakesLadders: Project = {
   },
   accent: '#c8ff4a',
   featured: false,
-  order: 12,
+  order: 17,
 };

@@ -43,5 +43,5 @@ export const gocheck: Project = {
   },
   accent: '#c8ff4a',
   featured: false,
-  order: 10,
+  order: 15,
 };

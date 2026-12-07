@@ -1,6 +1,6 @@
 import { getSiteUrl } from '@/lib/utils/env';
+import generatedMedia from './media.generated.json';
 
-// [DRAFT] Owner confirmation tracked in docs/OWNER_TODO.md (#1, #3, #4, #10, #13, #14)
 export interface AvailabilityConfig {
   status: 'open' | 'limited' | 'closed';
   updated: string;
@@ -8,28 +8,58 @@ export interface AvailabilityConfig {
 
 export interface SocialLink {
   label: string;
+  handle: string;
   href: string;
   rel: string;
 }
 
+const mediaMap = generatedMedia as Record<
+  string,
+  { blurDataURL?: string; width?: number; height?: number }
+>;
+
 export const siteConfig = {
   name: 'Surya Pamungkas',
-  nameVariants: ['Nur Hidayat Surya Pamungkas'], // [DRAFT]
-  role: 'Full Stack Developer building AI-powered products', // [DRAFT]
-  roleShort: 'Full Stack Developer & AI Engineer', // [DRAFT]
-  heroStatement: 'I build web products with intelligence built in — from interface to inference.', // [DRAFT]
+  fullName: 'Nur Hidayat Surya Pamungkas',
+  nameVariants: ['Nur Hidayat Surya Pamungkas'],
+  role: 'Full Stack Developer building AI-powered products',
+  roleShort: 'Full Stack Developer & AI Engineer',
+  heroStatement:
+    'Building full-stack web products, applied artificial intelligence systems, and cloud-ready back-ends that solve real-world problems.',
   introStatement:
-    'I design and build full-stack web applications and applied AI systems across Next.js, TypeScript, FastAPI, and Laravel — focusing on predictable behavior, measurable outcomes, and interfaces that remain clear under real constraints.', // [DRAFT]
+    'I am an Informatics student at UPN Veteran Jawa Timur designing and building full-stack web applications, applied AI workflows, and cloud back-ends across Next.js, TypeScript, Python, FastAPI, Laravel, and Go.',
+  personalQuote: 'Using AI as a professional tool, not a replacement.',
   description:
-    'Portfolio of Surya Pamungkas — full stack developer building AI-powered web products. Selected work, case studies, and interactive experiments.', // [DRAFT]
+    'Portfolio of Nur Hidayat Surya Pamungkas — Full Stack Developer & AI Engineer based in Surabaya. Selected builds, verified certifications, and interactive lab experiments.',
   url: getSiteUrl(),
   timezone: 'Asia/Jakarta',
+  experienceStartYear: 2023,
+  languages: ['Indonesian (Native)', 'English (Intermediate)'] as const,
+  portrait: {
+    src: '/media/portrait.webp',
+    alt: 'Monochrome portrait of Nur Hidayat Surya Pamungkas wearing a dark tailored suit and glasses',
+    width: mediaMap.portrait?.width ?? 800,
+    height: mediaMap.portrait?.height ?? 800,
+    blurDataURL: mediaMap.portrait?.blurDataURL,
+  },
   availability: undefined as AvailabilityConfig | undefined,
   socials: [
-    { label: 'GitHub', href: 'https://github.com/suryapamungkas', rel: 'me noopener noreferrer' },
+    {
+      label: 'GitHub',
+      handle: '@suryapamungkas',
+      href: 'https://github.com/suryapamungkas',
+      rel: 'me noopener noreferrer',
+    },
     {
       label: 'LinkedIn',
+      handle: '/in/suryapamungkas',
       href: 'https://www.linkedin.com/in/suryapamungkas',
+      rel: 'me noopener noreferrer',
+    },
+    {
+      label: 'Instagram',
+      handle: '@lionelehe',
+      href: 'https://www.instagram.com/lionelehe',
       rel: 'me noopener noreferrer',
     },
   ] satisfies readonly SocialLink[],
@@ -40,7 +70,7 @@ export const siteConfig = {
     'Om Swastiastu',
     'Horas',
     'Hello',
-  ] as const, // [DRAFT]
+  ] as const,
   processSteps: [
     {
       step: '01',
@@ -62,7 +92,7 @@ export const siteConfig = {
       title: 'Ship & Learn',
       detail: 'Verify accessibility, latency, and real behavior under constrained network and CPU.',
     },
-  ] as const, // [DRAFT]
+  ] as const,
   engagementModels: [
     {
       title: 'Project-based',
@@ -76,8 +106,8 @@ export const siteConfig = {
       title: 'Full-time',
       detail: 'Product engineering roles combining TypeScript interfaces with applied ML systems.',
     },
-  ] as const, // [DRAFT]
-  hasResumePdf: false,
+  ] as const,
+  hasResumePdf: true,
   emailEnvKey: 'CONTACT_TO_EMAIL',
 } as const;
 

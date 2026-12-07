@@ -44,5 +44,5 @@ export const cosai: Project = {
   },
   accent: '#c8ff4a',
   featured: false,
-  order: 11,
+  order: 16,
 };

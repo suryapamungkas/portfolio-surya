@@ -57,5 +57,5 @@ export const foodLens: Project = {
   },
   accent: '#c8ff4a',
   featured: false,
-  order: 7,
+  order: 12,
 };

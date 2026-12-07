@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { projects } from '@/content/projects';
-import { ProjectSchema } from '@/content/schemas';
+import { certifications } from '@/content/certifications';
+import { experienceItems } from '@/content/experience';
+import { CertificationSchema, ExperienceItemSchema, ProjectSchema } from '@/content/schemas';
 import { computeTimeBridge, formatOffsetDifference, msUntilNextMinute } from '@/lib/utils/time';
 import { buildFilterChips, filterProjects, normalizeWorkFilter } from '@/lib/work/filter';
 import { classifyKnn, generateClusterSample } from '@/lib/lab/knn';
@@ -79,11 +81,21 @@ describe('Motion tier capability resolver', () => {
   });
 });
 
-describe('Project content schemas', () => {
-  it('validates all 12 projects against ProjectSchema', () => {
-    expect(projects).toHaveLength(12);
+describe('Project, certification, and timeline content schemas', () => {
+  it('validates all 17 projects, 17 certifications, and 3 timeline items', () => {
+    expect(projects).toHaveLength(17);
     for (const p of projects) {
       expect(() => ProjectSchema.parse(p)).not.toThrow();
+    }
+
+    expect(certifications).toHaveLength(17);
+    for (const c of certifications) {
+      expect(() => CertificationSchema.parse(c)).not.toThrow();
+    }
+
+    expect(experienceItems).toHaveLength(3);
+    for (const e of experienceItems) {
+      expect(() => ExperienceItemSchema.parse(e)).not.toThrow();
     }
   });
 });
@@ -114,7 +126,7 @@ describe('Time Bridge utilities', () => {
 describe('Work filter utilities', () => {
   it('builds counts from data without empty Client chip', () => {
     const chips = buildFilterChips(projects);
-    expect(chips.find((c) => c.value === 'all')?.count).toBe(12);
+    expect(chips.find((c) => c.value === 'all')?.count).toBe(17);
     expect(chips.find((c) => c.value === 'client')).toBeUndefined();
     expect(chips.find((c) => c.value === 'research')?.count).toBe(3);
   });
@@ -123,7 +135,7 @@ describe('Work filter utilities', () => {
     const chips = buildFilterChips(projects);
     expect(normalizeWorkFilter('unknown', chips)).toBe('all');
     expect(normalizeWorkFilter('experiment', chips)).toBe('experiment');
-    expect(filterProjects(projects, 'experiment')).toHaveLength(2);
+    expect(filterProjects(projects, 'experiment')).toHaveLength(3);
   });
 });
 

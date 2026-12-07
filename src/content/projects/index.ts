@@ -1,11 +1,16 @@
 import { ProjectSchema, type Project } from '../schemas';
 import generatedMedia from '../media.generated.json';
+import { baruLagi } from './baru-lagi';
 import { documentIntelligencePipeline } from './document-intelligence-pipeline';
+import { lexIndonesiaLegalPlatform } from './lexindonesia-legal-platform';
 import { penagihanPiutang } from './penagihan-piutang';
+import { traveloop } from './traveloop';
+import { trustChain } from './trust-chain';
+import { nusaDecarb } from './nusa-decarb';
+import { adidasPureConcept } from './adidas-pure-concept';
+import { smartVegetableDetector } from './smart-vegetable-detector';
 import { llmEvaluationDashboard } from './llm-evaluation-dashboard';
 import { endToEndMlopsWineQuality } from './end-to-end-mlops-wine-quality';
-import { smartVegetableDetector } from './smart-vegetable-detector';
-import { trustChain } from './trust-chain';
 import { foodLens } from './food-lens';
 import { reliefLedger } from './relief-ledger';
 import { vehicleReservationSystem } from './vehicle-reservation-system';
@@ -19,12 +24,17 @@ const mediaMap = generatedMedia as Record<
 >;
 
 const rawProjects: Project[] = [
+  baruLagi,
   documentIntelligencePipeline,
+  lexIndonesiaLegalPlatform,
   penagihanPiutang,
+  traveloop,
+  trustChain,
+  nusaDecarb,
+  adidasPureConcept,
+  smartVegetableDetector,
   llmEvaluationDashboard,
   endToEndMlopsWineQuality,
-  smartVegetableDetector,
-  trustChain,
   foodLens,
   reliefLedger,
   vehicleReservationSystem,

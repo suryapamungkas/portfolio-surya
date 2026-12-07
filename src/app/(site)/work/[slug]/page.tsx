@@ -62,10 +62,37 @@ export default async function CaseStudyPage({ params }: { params: Promise<{ slug
       <CaseSection index="02" label="Solution" body={project.solution} />
       <CaseSection index="03" label="Outcome" body={project.outcome} />
 
+      {project.features && project.features.length > 0 ? (
+        <section className="grid gap-6 border-b border-line py-12 lg:grid-cols-12">
+          <div className="lg:col-span-4">
+            <p className="font-mono text-xs text-accent-text tabular-nums">04</p>
+            <h2 className="mt-2 font-sans text-[length:var(--fs-h3)] font-normal leading-tight tracking-[-0.02em] text-text">
+              Key features
+            </h2>
+          </div>
+          <ul role="list" className="space-y-3 lg:col-span-8">
+            {project.features.map((feature) => (
+              <li
+                key={feature}
+                className="flex items-start gap-3.5 rounded-[var(--r-sm)] border border-line bg-surface-1 px-5 py-4 text-sm leading-relaxed text-text sm:text-base"
+              >
+                <span
+                  aria-hidden="true"
+                  className="mt-2 h-2 w-2 shrink-0 rounded-full bg-accent-text"
+                />
+                <span>{feature}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
       {project.decisions && project.decisions.length > 0 ? (
         <section className="grid gap-6 border-b border-line py-12 lg:grid-cols-12">
           <div className="lg:col-span-4">
-            <p className="font-mono text-xs text-accent-text">04</p>
+            <p className="font-mono text-xs text-accent-text tabular-nums">
+              {project.features && project.features.length > 0 ? '05' : '04'}
+            </p>
             <h2 className="mt-2 font-sans text-[length:var(--fs-h3)] font-normal leading-tight tracking-[-0.02em] text-text">
               Key decisions
             </h2>

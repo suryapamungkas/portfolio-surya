@@ -52,5 +52,5 @@ export const penagihanPiutang: Project = {
   },
   accent: '#c8ff4a',
   featured: true,
-  order: 2,
+  order: 4,
 };

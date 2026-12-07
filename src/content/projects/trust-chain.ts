@@ -19,6 +19,12 @@ export const trustChain: Project = {
     'Built a bilingual (ID/EN) Next.js 16 and MySQL platform providing QR-scannable batch provenance (/verify/[txHash]), multi-step QRIS and USDT checkout with AES-256-CBC encrypted wallet generation via ethers.js, JWT authentication, Zod v4 endpoint validation, and AI modules for certification anomaly flags, demand projection, and MSME credit scoring.',
   outcome:
     'Deployed prototype backed by Zod-validated endpoints, dual-currency IDR/USDT pricing, and a 43-test Vitest verification suite.',
+  features: [
+    'End-to-end decentralized export-import supply chain tracking with QR batch verification',
+    'AI-assisted smart contract and certification anomaly checks for cross-border MSME trade',
+    'Tamper-evident shipment validation and public /verify/[txHash] provenance lookup',
+    'Dual-currency IDR/USDT checkout with AES-256-CBC encrypted wallet flows and Zod v4 validation',
+  ],
   decisions: [
     {
       title: 'Public hash verification route',
@@ -55,7 +61,7 @@ export const trustChain: Project = {
   media: {
     cover: {
       src: '/media/projects/trust-chain/cover.webp',
-      alt: 'Abstract geometric artwork representing TrustChain UMKM: interlocked provenance nodes linked by a glowing chartreuse verification vector on a dark grid.',
+      alt: 'TrustChain UMKM live web platform displaying blockchain supply-chain verification network graph and live MSME metrics.',
       width: 1600,
       height: 1000,
     },

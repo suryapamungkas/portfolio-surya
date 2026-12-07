@@ -1,4 +1,46 @@
 {
+  "baru-lagi": {
+    "width": 1600,
+    "height": 1000,
+    "bytes": 56280,
+    "blurDataURL": "data:image/webp;base64,UklGRmAAAABXRUJQVlA4IFQAAADQAwCdASoUAA0APt1apkyopSOiMAgBEBuJaQAAUrZOey1JzzWtPoAA/vWMJ+f9v/WSVpZBWZQGSErErx8jmnxK+yrXcXv5aVOvijA8FVDNgjgAAAA="
+  },
+  "lexindonesia-legal-platform": {
+    "width": 1600,
+    "height": 1000,
+    "bytes": 74570,
+    "blurDataURL": "data:image/webp;base64,UklGRmoAAABXRUJQVlA4IF4AAADQAwCdASoUAA0APt1apkyopSOiMAgBEBuJYwCdACICq9ZXn0Al0AAA/vD7xoJX25XNueshsbd4U4mGTCnkIhmKXHZRDQZx4DqsqFvuqDaggW2j4B4gGpLly0PdnAAA"
+  },
+  "traveloop": {
+    "width": 1600,
+    "height": 1000,
+    "bytes": 100748,
+    "blurDataURL": "data:image/webp;base64,UklGRoYAAABXRUJQVlA4IHoAAAAQBACdASoUAA0APt1cqE0opSQiMAgBEBuJbACdL1AB0cXwRugB9REzgAD+J4+gHFXaWMAhKDBVnnGnAt0eDxSFWDrbMJY9mb2JT7+vAW5AuBC1oS05H2z6Znp6KNRZkceUVIYvxMaP5IHfKQeN5HDkEHa0nEl7dWQAAA=="
+  },
+  "nusa-decarb": {
+    "width": 1600,
+    "height": 1000,
+    "bytes": 63374,
+    "blurDataURL": "data:image/webp;base64,UklGRnwAAABXRUJQVlA4IHAAAACwAwCdASoUAA0APt1apkyopSOiMAgBEBuJZwAAW+NeXiHHs4dMAAD+Jyv+x4Sqq0etnXUNIchRDDUDimqjqYpYMSS8w/CTPGwDZYvmzG8F7XITOcgdI5EM4PY14++rwjf89j6RPDoDk4INLCjLUAAA"
+  },
+  "adidas-pure-concept": {
+    "width": 1600,
+    "height": 1000,
+    "bytes": 77396,
+    "blurDataURL": "data:image/webp;base64,UklGRo4AAABXRUJQVlA4IIIAAAAQBACdASoUAA0APt1apkyopSOiMAgBEBuJZgC7ACF57voZXH/rXI3nAAD+6vFcaXvlC5f0Uc3vUO9FWAASaahl4AzZapLr06NFrHBV5+zxOWQy7RkScwACSkNB54wGy+ny+2PzCx9JHH/2AzENKcoP3GSqojSaFMvQbtFYbQwqorgA"
+  },
+  "trust-chain": {
+    "width": 1600,
+    "height": 1000,
+    "bytes": 55348,
+    "blurDataURL": "data:image/webp;base64,UklGRloAAABXRUJQVlA4IE4AAABQAwCdASoUAA0APt1cpkyopSOiMAgBEBuJaQAAUrAGFdHAAAD+8eFnkPTKff9lDeT+s/AoyXHtvWxe8d1UvlC0YzwAr3XxQBHBCP2AAAA="
+  },
+  "smart-vegetable-detector": {
+    "width": 1600,
+    "height": 1000,
+    "bytes": 27870,
+    "blurDataURL": "data:image/webp;base64,UklGRk4AAABXRUJQVlA4IEIAAACQAwCdASoUAA0APt1apkyopSOiMAgBEBuJZQCsACFsnBRhGDsAAP70KggyDx8ZRoEArrqZWLd1gf9RPYdnEW8AAAA="
+  },
   "document-intelligence-pipeline": {
     "width": 1600,
     "height": 1000,
@@ -22,18 +64,6 @@
     "height": 1000,
     "bytes": 19502,
     "blurDataURL": "data:image/webp;base64,UklGRjQAAABXRUJQVlA4ICgAAACwAgCdASoUAA0APt1cpkyopSOiMAgBEBuJaQAAeyAA/vHlfMFLAAAA"
-  },
-  "smart-vegetable-detector": {
-    "width": 1600,
-    "height": 1000,
-    "bytes": 71614,
-    "blurDataURL": "data:image/webp;base64,UklGRkYAAABXRUJQVlA4IDoAAABQAwCdASoUAA0APt1cpkyopSOiMAgBEBuJaQAAW+zCgznzUAD+9CKJa2AUIcsqfmwtl4lKzklj/AAA"
-  },
-  "trust-chain": {
-    "width": 1600,
-    "height": 1000,
-    "bytes": 44356,
-    "blurDataURL": "data:image/webp;base64,UklGRkYAAABXRUJQVlA4IDoAAAAQAwCdASoUAA0APt1cpkyopSOiMAgBEBuJaQAAetFalgAA/vD87MMpukKOYmatIr8F9vVFhBrroQAA"
   },
   "food-lens": {
     "width": 1600,
@@ -70,5 +100,11 @@
     "height": 1000,
     "bytes": 31262,
     "blurDataURL": "data:image/webp;base64,UklGRjYAAABXRUJQVlA4ICoAAACwAgCdASoUAA0APt1cpkyopSOiMAgBEBuJaQAAeyAA/vEbI+ttHZb+EAA="
+  },
+  "portrait": {
+    "width": 800,
+    "height": 800,
+    "bytes": 34698,
+    "blurDataURL": "data:image/webp;base64,UklGRrAAAABXRUJQVlA4IKQAAACwBACdASoUABQAPt1ipk6opaMiKA1REBuJaQAALnTJTl3t9RyIBXW7+uocdfqAAP7x0w32adBY3Y+/G3vBFIlWL+KOHEfT+nnZATv5WdmERo09RRcnJLisy9Ub2K9y+8oXsEonsxEmQjIKXdew+9+d/pjPftRcaNuC/oVebhoan8V2s4MGhPLrw8z8XeGHtE+m5XINtgB84UI0mghBsr3tAgAAAA=="
   }
 }

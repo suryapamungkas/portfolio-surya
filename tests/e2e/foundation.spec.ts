@@ -32,10 +32,11 @@ test.describe('Phase 1 Foundation & No-JS verification', () => {
     await expect(page.locator('nav[aria-label="Primary"] a')).toHaveCount(4);
 
     await page.goto('/work');
-    await expect(page.locator('main ul[role="list"] > li')).toHaveCount(12);
+    await expect(page.locator('main ul[role="list"] > li')).toHaveCount(17);
     await expect(page.locator('main a[href="/work/document-intelligence-pipeline"]')).toHaveCount(
       1,
     );
+    await expect(page.locator('main a[href="/work/baru-lagi"]')).toHaveCount(1);
 
     await page.goto('/contact');
     await expect(page.locator('main form[action="/api/contact"]')).toBeVisible();

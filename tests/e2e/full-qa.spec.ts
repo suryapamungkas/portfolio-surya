@@ -118,14 +118,14 @@ test.describe('Phase 5 Full QA, Accessibility, Resilience & Performance Gates', 
     test.skip(testInfo.project.name === 'no-js', 'Interactive JS filter test');
 
     await page.goto('/work');
-    await expect(page.locator('main ul[role="list"] > li[data-flip-id]')).toHaveCount(12);
+    await expect(page.locator('main ul[role="list"] > li[data-flip-id]')).toHaveCount(17);
 
     const researchBtn = page.getByRole('button', { name: /Research/i });
     await researchBtn.click();
 
     await expect(page).toHaveURL(/\?type=research$/);
     await expect(researchBtn).toHaveAttribute('aria-pressed', 'true');
-    await expect(page.locator('main ul[role="list"] > li[data-flip-id]')).toHaveCount(12);
+    await expect(page.locator('main ul[role="list"] > li[data-flip-id]')).toHaveCount(17);
     await expect(page.locator('main ul[role="list"] > li[data-flip-id]:not([hidden])')).toHaveCount(
       3,
     );

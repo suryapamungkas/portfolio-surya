@@ -5,30 +5,38 @@ import sharp from 'sharp';
 const rootDir = process.cwd();
 const artifactDir =
   'C:\\Users\\surya\\.gemini\\antigravity\\brain\\d87ebd37-d912-4884-93e4-88386477e7c9';
+const legacyPublicDir = path.join(rootDir, 'surya-portfolio', 'public');
 const outPublicBase = path.join(rootDir, 'public', 'media', 'projects');
+const outPortraitFile = path.join(rootDir, 'public', 'media', 'portrait.webp');
 const generatedJsonPath = path.join(rootDir, 'src', 'content', 'media.generated.json');
 const ogThumbsJsonPath = path.join(rootDir, 'src', 'content', 'og-thumbs.generated.json');
 
-const ARTIFACT_SOURCES = {
-  'document-intelligence-pipeline': 'document_intelligence_pipeline_1796544761596.jpg',
-  'penagihan-piutang': 'penagihan_piutang_1796544771625.jpg',
-  'llm-evaluation-dashboard': 'llm_evaluation_dashboard_1796545000682.jpg',
-  'end-to-end-mlops-wine-quality': null, // Generated deterministically via Quiet Signal SVG below
-  'smart-vegetable-detector': 'smart_vegetable_detector_1796544791510.jpg',
-  'trust-chain': 'trust_chain_1796544799563.jpg',
-  'food-lens': 'food_lens_1796544817537.jpg',
-  'relief-ledger': 'relief_ledger_1796544911987.jpg',
-  'vehicle-reservation-system': 'vehicle_reservation_system_1796544846444.jpg',
-  gocheck: 'gocheck_1796544857040.jpg',
-  cosai: 'cosai_1796544876212.jpg',
-  'edu-snakes-ladders': 'edu_snakes_ladders_1796544887495.jpg',
+/**
+ * Source manifest for all 17 project covers:
+ * - 'legacy:<file>' optimizes real UI screenshots from surya-portfolio/public
+ * - 'artifact:<file>' uses Quiet Signal studio artwork
+ * - null generates the deterministic Quiet Signal SVG pipeline
+ */
+const COVER_SOURCES = {
+  'baru-lagi': 'legacy:baru-lagi.png',
+  'lexindonesia-legal-platform': 'legacy:lexindonesia-legal-platform.png',
+  traveloop: 'legacy:traveloop.png',
+  'nusa-decarb': 'legacy:nusa-decarb.png',
+  'adidas-pure-concept': 'legacy:adidas-pure-concept.png',
+  'trust-chain': 'legacy:trustchain.png',
+  'smart-vegetable-detector': 'legacy:smart-vegetable-detector.png',
+  'document-intelligence-pipeline': 'artifact:document_intelligence_pipeline_1796544761596.jpg',
+  'penagihan-piutang': 'artifact:penagihan_piutang_1796544771625.jpg',
+  'llm-evaluation-dashboard': 'artifact:llm_evaluation_dashboard_1796545000682.jpg',
+  'end-to-end-mlops-wine-quality': null,
+  'food-lens': 'artifact:food_lens_1796544817537.jpg',
+  'relief-ledger': 'artifact:relief_ledger_1796544911987.jpg',
+  'vehicle-reservation-system': 'artifact:vehicle_reservation_system_1796544846444.jpg',
+  gocheck: 'artifact:gocheck_1796544857040.jpg',
+  cosai: 'artifact:cosai_1796544876212.jpg',
+  'edu-snakes-ladders': 'artifact:edu_snakes_ladders_1796544887495.jpg',
 };
 
-/**
- * Generates the Quiet Signal geometric pipeline SVG for `end-to-end-mlops-wine-quality`:
- * #030303 canvas, fine #ece9e2 dot grid, 4 modular pipeline wireframes (circle, diamond, hexagon, square)
- * linked left-to-right by a single luminous #c8ff4a chartreuse signal conduit.
- */
 function buildMlopsPipelineSvg() {
   const dots = [];
   for (let y = 140; y <= 860; y += 30) {
@@ -49,27 +57,15 @@ function buildMlopsPipelineSvg() {
   </defs>
   <rect width="1600" height="1000" fill="#030303" />
   <g>${dots.join('')}</g>
-
-  <!-- Subtle outer calibration frame -->
   <rect x="200" y="230" width="1200" height="540" fill="none" stroke="#ece9e2" stroke-opacity="0.09" stroke-width="1" />
-
-  <!-- Stage 1: Ingestion Circle -->
   <circle cx="350" cy="500" r="88" fill="#0b0b0c" fill-opacity="0.65" stroke="#ece9e2" stroke-opacity="0.78" stroke-width="1.5" />
   <circle cx="350" cy="500" r="56" fill="none" stroke="#ece9e2" stroke-opacity="0.28" stroke-width="1" />
-
-  <!-- Stage 2: Validation Diamond -->
   <polygon points="650,398 752,500 650,602 548,500" fill="#0b0b0c" fill-opacity="0.65" stroke="#ece9e2" stroke-opacity="0.78" stroke-width="1.5" />
   <polygon points="650,434 716,500 650,566 584,500" fill="none" stroke="#ece9e2" stroke-opacity="0.28" stroke-width="1" />
-
-  <!-- Stage 3: Training & Registry Hexagon -->
   <polygon points="950,404 1034,452 1034,548 950,596 866,548 866,452" fill="#0b0b0c" fill-opacity="0.65" stroke="#ece9e2" stroke-opacity="0.78" stroke-width="1.5" />
   <polygon points="950,440 1002,470 1002,530 950,560 898,530 898,470" fill="none" stroke="#ece9e2" stroke-opacity="0.28" stroke-width="1" />
-
-  <!-- Stage 4: Serving & Monitoring Square -->
   <rect x="1172" y="422" width="156" height="156" fill="#0b0b0c" fill-opacity="0.65" stroke="#ece9e2" stroke-opacity="0.78" stroke-width="1.5" />
   <rect x="1204" y="454" width="92" height="92" fill="none" stroke="#ece9e2" stroke-opacity="0.28" stroke-width="1" />
-
-  <!-- Continuous luminous chartreuse signal conduit -->
   <g filter="url(#signalGlow)">
     <line x1="210" y1="500" x2="1390" y2="500" stroke="#c8ff4a" stroke-width="2.5" />
     <circle cx="350" cy="500" r="6" fill="#c8ff4a" />
@@ -97,27 +93,38 @@ async function main() {
   const metadataMap = {};
   const ogThumbsMap = {};
 
-  for (const [slug, filename] of Object.entries(ARTIFACT_SOURCES)) {
+  for (const [slug, spec] of Object.entries(COVER_SOURCES)) {
     const outDir = path.join(outPublicBase, slug);
     fs.mkdirSync(outDir, { recursive: true });
     const outFile = path.join(outDir, 'cover.webp');
 
     let sourceInput;
-    if (filename) {
-      const candidate = path.join(artifactDir, filename);
+    let position = 'centre';
+    if (typeof spec === 'string' && spec.startsWith('legacy:')) {
+      const candidate = path.join(legacyPublicDir, spec.slice('legacy:'.length));
+      position = 'top';
       if (fs.existsSync(candidate)) {
         sourceInput = candidate;
       } else if (fs.existsSync(outFile)) {
         sourceInput = outFile;
       } else {
-        throw new Error(`Missing source image for ${slug}: ${candidate}`);
+        throw new Error(`Missing legacy screenshot for ${slug}: ${candidate}`);
+      }
+    } else if (typeof spec === 'string' && spec.startsWith('artifact:')) {
+      const candidate = path.join(artifactDir, spec.slice('artifact:'.length));
+      if (fs.existsSync(candidate)) {
+        sourceInput = candidate;
+      } else if (fs.existsSync(outFile)) {
+        sourceInput = outFile;
+      } else {
+        throw new Error(`Missing artifact image for ${slug}: ${candidate}`);
       }
     } else {
       sourceInput = Buffer.from(buildMlopsPipelineSvg(), 'utf8');
     }
 
     const resizedRaw = await sharp(sourceInput)
-      .resize(1600, 1000, { fit: 'cover', position: 'centre' })
+      .resize(1600, 1000, { fit: 'cover', position })
       .png()
       .toBuffer();
 
@@ -147,10 +154,43 @@ async function main() {
     );
   }
 
+  // Optimize owner portrait photo (monochrome editorial suit portrait -> 800x800 WebP <= 65 KB)
+  const legacyPortrait = path.join(legacyPublicDir, 'formal-crop.jpg');
+  const portraitSource = fs.existsSync(legacyPortrait)
+    ? legacyPortrait
+    : fs.existsSync(outPortraitFile)
+      ? outPortraitFile
+      : null;
+
+  if (portraitSource) {
+    fs.mkdirSync(path.dirname(outPortraitFile), { recursive: true });
+    const portraitResized = await sharp(portraitSource)
+      .resize(800, 800, { fit: 'cover', position: 'top' })
+      .png()
+      .toBuffer();
+    const { webpBuf, quality } = await encodeWithinBudget(portraitResized, 65 * 1024);
+    fs.writeFileSync(outPortraitFile, webpBuf);
+
+    const portraitBlur = await sharp(portraitResized)
+      .resize(20, 20, { fit: 'cover' })
+      .webp({ quality: 45 })
+      .toBuffer();
+
+    metadataMap.portrait = {
+      width: 800,
+      height: 800,
+      bytes: webpBuf.length,
+      blurDataURL: `data:image/webp;base64,${portraitBlur.toString('base64')}`,
+    };
+    console.log(
+      `Optimized portrait: ${(webpBuf.length / 1024).toFixed(1)} KB (q=${quality}) -> public/media/portrait.webp`,
+    );
+  }
+
   fs.writeFileSync(generatedJsonPath, `${JSON.stringify(metadataMap, null, 2)}\n`, 'utf8');
   fs.writeFileSync(ogThumbsJsonPath, `${JSON.stringify(ogThumbsMap, null, 2)}\n`, 'utf8');
   console.log(
-    `Wrote ${Object.keys(metadataMap).length} entries to media.generated.json & og-thumbs.generated.json`,
+    `Wrote ${Object.keys(metadataMap).length} entries to media.generated.json & ${Object.keys(ogThumbsMap).length} OG thumbnails`,
   );
 }
 

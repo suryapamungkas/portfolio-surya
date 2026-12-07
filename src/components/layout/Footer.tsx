@@ -1,3 +1,4 @@
+import Image from 'next/image';
 import { getBuildMeta, siteConfig } from '@/content/site.config';
 import { MagneticButton } from '@/components/motion/MagneticButton';
 import { FooterCurve } from './FooterCurve';
@@ -29,21 +30,15 @@ export function Footer() {
             <div className="flex items-end justify-between gap-8">
               <div className="space-y-2">
                 <div className="flex flex-wrap items-center gap-4 sm:gap-6">
-                  <span
-                    aria-hidden="true"
-                    className="inline-flex h-14 w-14 shrink-0 items-center justify-center rounded-full border border-white/15 bg-[var(--c-dark-surface-1)] sm:h-20 sm:w-20"
-                  >
-                    <svg viewBox="0 0 64 64" className="h-9 w-9 sm:h-12 sm:w-12">
-                      <path
-                        d="M27.5 22.5c0-2.5-2.1-4.2-5.3-4.2-3.3 0-5.4 1.6-5.4 4.1 0 2.7 2.4 3.7 5.8 4.6 4.4 1.2 7.5 2.7 7.5 6.9 0 4.4-3.6 7.1-8.8 7.1-4.9 0-8.4-2.5-8.9-6.6h3.9c.4 2.2 2.2 3.4 5 3.4 3 0 4.9-1.4 4.9-3.6 0-2.4-1.9-3.3-5.6-4.3-4.4-1.2-7.6-2.8-7.6-7.2 0-4.3 3.5-7.1 8.8-7.1 4.9 0 8.1 2.5 8.5 6.9h-2.8Z"
-                        fill="#f5f4f0"
-                      />
-                      <path
-                        d="M35.5 16.2h8.6c5.3 0 8.6 3 8.6 7.8s-3.3 7.8-8.6 7.8h-4.9v8.9h-3.7V16.2Zm3.7 12.4h4.6c3.2 0 5.1-1.6 5.1-4.6s-1.9-4.6-5.1-4.6h-4.6v9.2Z"
-                        fill="#f5f4f0"
-                      />
-                      <circle cx="51" cy="46" r="4.5" fill="#c8ff4a" />
-                    </svg>
+                  <span className="relative inline-flex h-14 w-14 shrink-0 overflow-hidden rounded-full border border-white/20 bg-[var(--c-dark-surface-1)] sm:h-20 sm:w-20">
+                    <Image
+                      src={siteConfig.portrait.src}
+                      alt=""
+                      width={siteConfig.portrait.width}
+                      height={siteConfig.portrait.height}
+                      sizes="80px"
+                      className="h-full w-full object-cover object-top"
+                    />
                   </span>
                   <h2 className="font-sans text-[length:clamp(2.5rem,6.8vw,6rem)] font-normal leading-[1.02] tracking-[-0.03em] text-[var(--c-dark-text)]">
                     Let&apos;s work

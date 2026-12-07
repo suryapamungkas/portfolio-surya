@@ -51,5 +51,5 @@ export const vehicleReservationSystem: Project = {
   },
   accent: '#c8ff4a',
   featured: false,
-  order: 9,
+  order: 14,
 };
