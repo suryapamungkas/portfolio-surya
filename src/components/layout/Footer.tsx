@@ -5,7 +5,6 @@ import { FooterCurve } from './FooterCurve';
 import { FooterCtaShell } from './FooterCtaShell';
 import { CopyEmailButton } from './CopyEmailButton';
 import { LocalTime } from './LocalTime';
-import { ReduceMotionButton } from './ReduceMotionButton';
 import { Icon } from '@/components/ui/Icon';
 
 /**
@@ -111,13 +110,6 @@ export function Footer() {
           </div>
 
           <div className="flex flex-wrap items-end gap-8">
-            <div>
-              <p className="mb-2 font-mono text-[0.68rem] tracking-[0.12em] text-[var(--c-dark-dim)] uppercase">
-                Accessibility
-              </p>
-              <ReduceMotionButton />
-            </div>
-
             <div>
               <p className="font-mono text-[0.68rem] tracking-[0.12em] text-[var(--c-dark-dim)] uppercase">
                 Socials

@@ -1,7 +1,6 @@
 'use client';
 
-import { useEffect, useState, type CSSProperties } from 'react';
-import { Icon } from '@/components/ui/Icon';
+import type { CSSProperties } from 'react';
 import { cn } from '@/lib/utils/cn';
 import { useMotion } from './MotionProvider';
 
@@ -12,23 +11,12 @@ interface MarqueeProps {
 }
 
 /**
- * Continuous stack/capability marquee ticker (A15) running strictly on the CSS compositor thread
- * with WCAG 2.2.2 keyboard Pause/Play control.
- * Pauses automatically on hover, focus-within, hidden tab, or Tier C reduced motion.
+ * Continuous stack/capability marquee ticker (A15) running strictly on the CSS compositor thread.
+ * Always scrolls smoothly without hover/button pauses; falls back to a wrapped list under OS
+ * prefers-reduced-motion (Tier C).
  */
 export function Marquee({ items, durationSec = 28, className }: MarqueeProps) {
   const { tier, reduced } = useMotion();
-  const [userPaused, setUserPaused] = useState(false);
-  const [tabHidden, setTabHidden] = useState(false);
-
-  useEffect(() => {
-    const onVisibility = () => {
-      setTabHidden(document.visibilityState !== 'visible');
-    };
-    document.addEventListener('visibilitychange', onVisibility);
-    return () => document.removeEventListener('visibilitychange', onVisibility);
-  }, []);
-
   const isStatic = tier === 'C' || reduced;
 
   if (isStatic) {
@@ -51,11 +39,8 @@ export function Marquee({ items, durationSec = 28, className }: MarqueeProps) {
     );
   }
 
-  const paused = userPaused || tabHidden;
-
   return (
     <div
-      data-paused={paused ? 'true' : 'false'}
       style={{ '--marquee-duration': `${durationSec}s` } as CSSProperties}
       className={cn(
         'marquee-root relative flex items-center border-y border-line bg-surface-1/60 py-3.5',
@@ -90,19 +75,6 @@ export function Marquee({ items, durationSec = 28, className }: MarqueeProps) {
             ))}
           </div>
         </div>
-      </div>
-
-      {/* Explicit pause/play button without aria-pressed because label changes between Pause and Play */}
-      <div className="shrink-0 border-l border-line bg-bg/90 px-3">
-        <button
-          type="button"
-          onClick={() => setUserPaused((prev) => !prev)}
-          aria-label={userPaused ? 'Play stack ticker' : 'Pause stack ticker'}
-          className="inline-flex min-h-9 min-w-9 cursor-pointer items-center justify-center gap-1.5 rounded-full border border-line bg-surface-1 px-3 py-1.5 font-mono text-[0.7rem] text-text-dim transition-colors hover:border-text hover:text-text"
-        >
-          <Icon name={userPaused ? 'play' : 'pause'} size={12} />
-          <span className="hidden sm:inline">{userPaused ? 'Play' : 'Pause'}</span>
-        </button>
       </div>
     </div>
   );

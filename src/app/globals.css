@@ -431,12 +431,6 @@ html[data-tier='C'] .text-roll-track {
   .marquee-track {
     animation: marquee-scroll var(--marquee-duration, 28s) linear infinite;
   }
-
-  .marquee-root:hover .marquee-track,
-  .marquee-root:focus-within .marquee-track,
-  .marquee-root[data-paused='true'] .marquee-track {
-    animation-play-state: paused;
-  }
 }
 
 /* Forced Colors Mode support (MWG color guide) */

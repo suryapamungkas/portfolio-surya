@@ -1,29 +1,18 @@
 'use client';
 
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useRef, type CSSProperties } from 'react';
 import { loadScrollTrigger } from '@/lib/motion/gsap';
-import { Icon } from '@/components/ui/Icon';
 import { useMotion } from './MotionProvider';
 
 /**
  * Giant kinetic horizontal hero nameplate inspired by contemporary studio typography.
- * Renders the single <h1> on Home, loops smoothly on the CSS compositor thread with
- * subtle Tier A scroll-linked lateral drift, includes a WCAG 2.2.2 Pause/Play control,
- * and falls back to a clean static wrapped <h1> under reduced motion (Tier C).
+ * Renders the single <h1> on Home, loops continuously on the CSS compositor thread with
+ * subtle Tier A scroll-linked lateral drift, and falls back to a clean static wrapped <h1>
+ * under OS prefers-reduced-motion (Tier C).
  */
 export function HeroMarquee() {
   const { tier, reduced } = useMotion();
-  const [userPaused, setUserPaused] = useState(false);
-  const [tabHidden, setTabHidden] = useState(false);
   const parallaxRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const onVisibility = () => {
-      setTabHidden(document.visibilityState !== 'visible');
-    };
-    document.addEventListener('visibilitychange', onVisibility);
-    return () => document.removeEventListener('visibilitychange', onVisibility);
-  }, []);
 
   useEffect(() => {
     if (tier !== 'A' || reduced || !parallaxRef.current) return;
@@ -69,26 +58,11 @@ export function HeroMarquee() {
     );
   }
 
-  const paused = userPaused || tabHidden;
-
   return (
     <div
-      data-paused={paused ? 'true' : 'false'}
       style={{ '--marquee-duration': '24s' } as CSSProperties}
       className="marquee-root relative w-full overflow-hidden pb-6 sm:pb-10"
     >
-      <div className="mx-auto mb-2 flex max-w-[var(--container)] justify-end px-[var(--gutter)]">
-        <button
-          type="button"
-          onClick={() => setUserPaused((prev) => !prev)}
-          aria-label={userPaused ? 'Play hero name marquee' : 'Pause hero name marquee'}
-          className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-white/15 bg-black/25 px-3 py-1 font-mono text-[0.7rem] text-[var(--c-dark-dim)] backdrop-blur-xs transition-colors hover:border-accent/60 hover:text-[var(--c-dark-text)]"
-        >
-          <Icon name={userPaused ? 'play' : 'pause'} size={11} />
-          <span>{userPaused ? 'Play' : 'Pause'}</span>
-        </button>
-      </div>
-
       <div ref={parallaxRef} className="w-full overflow-hidden will-change-transform">
         <div className="marquee-track flex w-max items-baseline">
           <div className="flex shrink-0 items-baseline whitespace-nowrap">
