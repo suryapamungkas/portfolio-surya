@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { Icon } from '@/components/ui/Icon';
+import { useMagnetic } from '@/lib/motion/useMagnetic';
 import { cn } from '@/lib/utils/cn';
 
 interface CopyEmailButtonProps {
@@ -11,13 +12,24 @@ interface CopyEmailButtonProps {
 
 /**
  * Fetches the server-held contact address only on user activation so no email exists in static HTML (R8).
- * Never disables itself during feedback and keeps a sibling live region for VoiceOver & status parity.
+ * Pairs elastic magnetic wobble with a sibling live region for VoiceOver & status parity.
  */
 export function CopyEmailButton({ className, label = 'Copy email' }: CopyEmailButtonProps) {
   const [status, setStatus] = useState<'idle' | 'copied' | 'failed'>('idle');
   const [announcement, setAnnouncement] = useState('');
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lastAnnouncementRef = useRef('');
+
+  const { hitRef, outerRef, innerRef } = useMagnetic({
+    outerStrength: 0.3,
+    innerStrength: 0.16,
+    maxOuterPx: 24,
+    maxInnerPx: 12,
+    activeDuration: 0.32,
+    returnDuration: 0.95,
+    returnElastic: 'elastic.out(1, 0.34)',
+    innerReturnElastic: 'elastic.out(1, 0.30)',
+  });
 
   useEffect(() => {
     return () => {
@@ -59,17 +71,25 @@ export function CopyEmailButton({ className, label = 'Copy email' }: CopyEmailBu
 
   return (
     <span className="inline-flex items-center gap-3">
-      <button
-        type="button"
-        onClick={handleCopy}
-        className={cn(
-          'liquid-btn inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-full border border-line bg-transparent px-6 py-3 font-sans text-sm tracking-[-0.01em] text-text',
-          className,
-        )}
-      >
-        <Icon name={status === 'copied' ? 'check' : 'copy'} size={15} />
-        <span>{status === 'copied' ? 'Copied' : status === 'failed' ? 'Unavailable' : label}</span>
-      </button>
+      <span ref={hitRef} className="inline-block">
+        <span ref={outerRef} data-magnetic-outer="" className="inline-block will-change-transform">
+          <button
+            type="button"
+            onClick={handleCopy}
+            className={cn(
+              'liquid-btn inline-flex min-h-12 cursor-pointer items-center justify-center rounded-full border border-line bg-transparent px-6 py-3 font-sans text-sm tracking-[-0.01em] text-text',
+              className,
+            )}
+          >
+            <span ref={innerRef} className="relative z-10 inline-flex items-center gap-2">
+              <Icon name={status === 'copied' ? 'check' : 'copy'} size={15} />
+              <span>
+                {status === 'copied' ? 'Copied' : status === 'failed' ? 'Unavailable' : label}
+              </span>
+            </span>
+          </button>
+        </span>
+      </span>
       <span
         role="status"
         aria-live="polite"

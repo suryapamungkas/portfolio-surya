@@ -145,4 +145,155 @@ test.describe('Phase 2 Motion Engine & Stability', () => {
       `Heap grew from ${beforeMb.toFixed(2)} MB to ${afterMb.toFixed(2)} MB`,
     ).toBeLessThan(20);
   });
+
+  test('HeroMarquee reverses continuous direction on downward vs upward scroll', async ({
+    page,
+  }, testInfo) => {
+    test.skip(testInfo.project.name !== 'chromium', 'Desktop scroll-direction verification');
+
+    await page.goto('/');
+    await expect(page.locator('html')).toHaveAttribute('data-motion', 'ready');
+
+    const track = page.locator('[data-hero-marquee-track]');
+    await expect(track).toBeVisible();
+    await expect(track).toHaveAttribute('data-direction', '-1', { timeout: 5000 });
+
+    const readTx = () =>
+      track.evaluate((el) => {
+        const m = new DOMMatrixReadOnly(getComputedStyle(el).transform);
+        return m.m41;
+      });
+
+    // Scroll down via mouse wheel -> leftward (-1)
+    await page.mouse.wheel(0, 260);
+    await page.waitForTimeout(200);
+    await expect(track).toHaveAttribute('data-direction', '-1');
+
+    // Scroll up via mouse wheel -> reverses rightward (+1) and x translation increases
+    await page.mouse.wheel(0, -240);
+    await expect(track).toHaveAttribute('data-direction', '1', { timeout: 3000 });
+
+    const xBefore = await readTx();
+    await expect
+      .poll(
+        async () => {
+          const xAfter = await readTx();
+          // Moving right means xAfter > xBefore (or seamlessly wrapped across the 50% boundary)
+          return xAfter > xBefore || xBefore - xAfter > 400;
+        },
+        { timeout: 3000 },
+      )
+      .toBe(true);
+  });
+
+  test('Hovering Selected Work rows opens floating ProjectPreview filmstrip and circular View orb', async ({
+    page,
+  }, testInfo) => {
+    test.skip(testInfo.project.name !== 'chromium', 'Desktop pointer preview verification');
+
+    await page.goto('/');
+    await expect(page.locator('html')).toHaveAttribute('data-motion', 'ready');
+
+    const rows = page.locator('[data-section="work"] [data-cursor="project"]');
+    await expect(rows.first()).toBeVisible();
+    await rows.first().scrollIntoViewIfNeeded();
+    await page.waitForTimeout(250);
+
+    const firstBox = await rows.first().boundingBox();
+    expect(firstBox).not.toBeNull();
+
+    const hoverX = firstBox!.x + firstBox!.width * 0.42;
+    const hoverY = firstBox!.y + firstBox!.height * 0.5;
+    await page.mouse.move(hoverX, hoverY, { steps: 6 });
+
+    const preview = page.locator('[data-project-preview]');
+    await expect(preview).toHaveAttribute('data-project-preview-active', /.+/, { timeout: 4000 });
+
+    await expect
+      .poll(async () => preview.evaluate((el) => parseFloat(getComputedStyle(el).opacity)), {
+        timeout: 3000,
+      })
+      .toBeGreaterThan(0.9);
+
+    const previewBox = await preview.boundingBox();
+    expect(previewBox).not.toBeNull();
+    const previewCenterX = previewBox!.x + previewBox!.width * 0.5;
+    const previewCenterY = previewBox!.y + previewBox!.height * 0.5;
+    expect(Math.abs(previewCenterX - hoverX)).toBeLessThan(260);
+    expect(Math.abs(previewCenterY - hoverY)).toBeLessThan(220);
+
+    const cursor = page.locator('[data-custom-cursor]');
+    await expect(cursor).toHaveAttribute('data-cursor-mode', 'project', { timeout: 3000 });
+
+    // Switch to second row and confirm active slug updates
+    const firstSlug = await preview.getAttribute('data-project-preview-active');
+    const secondBox = await rows.nth(1).boundingBox();
+    expect(secondBox).not.toBeNull();
+    await page.mouse.move(
+      secondBox!.x + secondBox!.width * 0.42,
+      secondBox!.y + secondBox!.height * 0.5,
+      {
+        steps: 5,
+      },
+    );
+    await expect
+      .poll(async () => preview.getAttribute('data-project-preview-active'), { timeout: 3000 })
+      .not.toBe(firstSlug);
+
+    // Move away -> preview hides cleanly
+    await page.mouse.move(20, 20, { steps: 4 });
+    await expect
+      .poll(async () => preview.evaluate((el) => parseFloat(getComputedStyle(el).opacity)), {
+        timeout: 3000,
+      })
+      .toBeLessThan(0.1);
+  });
+
+  test('Get in touch orb displaces magnetically toward cursor and elastically returns on leave', async ({
+    page,
+  }, testInfo) => {
+    test.skip(testInfo.project.name !== 'chromium', 'Desktop magnetic wobble verification');
+
+    await page.goto('/');
+    await expect(page.locator('html')).toHaveAttribute('data-motion', 'ready');
+
+    const getInTouch = page.locator('footer a[href="/contact"]');
+    await getInTouch.scrollIntoViewIfNeeded();
+    await page.waitForTimeout(300);
+
+    const outer = getInTouch.locator('xpath=ancestor::span[@data-magnetic-outer][1]');
+    const box = await getInTouch.boundingBox();
+    expect(box).not.toBeNull();
+
+    const readOffset = () =>
+      outer.evaluate((el) => {
+        const m = new DOMMatrixReadOnly(getComputedStyle(el).transform);
+        return { x: m.m41, y: m.m42 };
+      });
+
+    // Sweep pointer toward bottom-right edge of the circular orb
+    await page.mouse.move(box!.x + box!.width * 0.85, box!.y + box!.height * 0.8, { steps: 6 });
+
+    await expect
+      .poll(
+        async () => {
+          const { x, y } = await readOffset();
+          return Math.hypot(x, y);
+        },
+        { timeout: 3000 },
+      )
+      .toBeGreaterThan(6);
+
+    // Leave button -> elastic snap-back settles back to origin (0, 0)
+    await page.mouse.move(10, 10, { steps: 4 });
+    await expect
+      .poll(
+        async () => {
+          const { x, y } = await readOffset();
+          return Math.hypot(x, y);
+        },
+        { timeout: 4000 },
+      )
+      .toBeLessThan(0.8);
+  });
 });

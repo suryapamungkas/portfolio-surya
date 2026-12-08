@@ -63,7 +63,7 @@ export function Reveal({
                 resolve();
               }
             },
-            { rootMargin: '240px 0px' },
+            { rootMargin: '600px 0px' },
           );
           observer.observe(el);
         });
@@ -140,11 +140,11 @@ export function Reveal({
 
       ctx = gsap.context(() => {
         if (variant === 'scrub-words') {
-          const split = SplitText.create(target, { type: 'words' });
+          const split = SplitText.create(target, { type: 'words', aria: 'none' });
           splitRevert = () => split.revert();
           gsap.fromTo(
             split.words,
-            { opacity: 0.22 },
+            { opacity: 0.62 },
             {
               opacity: 1,
               stagger: 0.04,
@@ -163,6 +163,7 @@ export function Reveal({
         const split = SplitText.create(target, {
           type: variant === 'words' ? 'words' : 'lines',
           mask: variant === 'lines' ? 'lines' : undefined,
+          aria: 'none',
           autoSplit: true,
         });
         splitRevert = () => split.revert();

@@ -76,6 +76,20 @@ export function SignalField({
       return;
     }
 
+    const debugExt = gl.getExtension('WEBGL_debug_renderer_info');
+    const unmaskedRenderer = debugExt
+      ? String(gl.getParameter(debugExt.UNMASKED_RENDERER_WEBGL) ?? '')
+      : '';
+    const rendererInfo = `${String(gl.getParameter(gl.RENDERER) ?? '')} ${unmaskedRenderer}`;
+    const isSoftwareRenderer = /swiftshader|llvmpipe|software|basic render/i.test(rendererInfo);
+
+    // Avoid burning CPU on software-emulated WebGL for the decorative hero backdrop;
+    // keep the interactive Lab tuner enabled when the user explicitly opens /lab.
+    if (isSoftwareRenderer && !interactiveInTuner) {
+      queueMicrotask(() => setWebglUnavailable(true));
+      return;
+    }
+
     let pipeline: CompiledSignalPipeline | null = createSignalPipeline(gl);
     if (!pipeline) {
       queueMicrotask(() => setWebglUnavailable(true));
@@ -83,14 +97,16 @@ export function SignalField({
     }
 
     const isCoarsePointer = window.matchMedia('(pointer: coarse)').matches;
-    let renderScale = 1.0;
+    let renderScale = isSoftwareRenderer ? 0.5 : 1.0;
     let cssWidth = 1;
     let cssHeight = 1;
     let pixelScale = 1;
 
     let inView = true;
+    let scrolledPast = false;
     let tabVisible = document.visibilityState === 'visible';
     let contextLost = false;
+    let slowFrameBudget = 0;
 
     const pointerTarget = { x: 0.5, y: 0.5, active: 0 };
     const pointerCurrent = { x: 0.5, y: 0.5, active: 0 };
@@ -160,11 +176,18 @@ export function SignalField({
       const dt = Math.max(0, Math.min(timeSec - lastTickSec, 0.1));
       lastTickSec = timeSec;
 
-      if (!inView || !tabVisible || contextLost) return;
+      if (!inView || scrolledPast || !tabVisible || contextLost) return;
       if ((reduced || tier === 'C') && interactiveInTuner) {
         // Under reduced motion in Lab Tuner, render static updates without continuous motion
         drawFrame(0);
         return;
+      }
+
+      // Under heavy CPU/GPU load (> 26ms frame delta), pace ambient shader redraws to ~30Hz.
+      if (!interactiveInTuner && dt > 0.026) {
+        slowFrameBudget += dt;
+        if (slowFrameBudget < 0.034) return;
+        slowFrameBudget = 0;
       }
 
       // Adaptive scale downgrade if average frame delta exceeds 20 ms across 1 s
@@ -215,19 +238,37 @@ export function SignalField({
     };
     document.addEventListener('visibilitychange', onVisibilityChange);
 
-    let cachedRect = wrapper.getBoundingClientRect();
-    const updateCachedRect = () => {
-      cachedRect = wrapper.getBoundingClientRect();
+    let rectLeft = 0;
+    let rectWidth = 1;
+    let rectHeight = 1;
+    let docTop = 0;
+
+    const measureRect = () => {
+      const rect = wrapper.getBoundingClientRect();
+      rectLeft = rect.left;
+      rectWidth = Math.max(1, rect.width);
+      rectHeight = Math.max(1, rect.height);
+      docTop = rect.top + window.scrollY;
       if (!interactiveInTuner) {
-        const h = Math.max(1, cachedRect.height);
-        scrollProgress = Math.max(0, Math.min(1, -cachedRect.top / h));
+        scrollProgress = Math.max(0, Math.min(1, (window.scrollY - docTop) / rectHeight));
       }
     };
 
+    const onScroll = () => {
+      if (!interactiveInTuner) {
+        const scrollDelta = window.scrollY - docTop;
+        scrolledPast = scrollDelta > rectHeight;
+        scrollProgress = Math.max(0, Math.min(1, scrollDelta / rectHeight));
+      }
+    };
+
+    measureRect();
+
     const onPointerMove = (e: PointerEvent) => {
       if (isCoarsePointer && !interactiveInTuner) return;
-      const x = (e.clientX - cachedRect.left) / Math.max(1, cachedRect.width);
-      const y = 1 - (e.clientY - cachedRect.top) / Math.max(1, cachedRect.height);
+      const currentTop = docTop - window.scrollY;
+      const x = (e.clientX - rectLeft) / rectWidth;
+      const y = 1 - (e.clientY - currentTop) / rectHeight;
       if (x >= 0 && x <= 1 && y >= 0 && y <= 1) {
         pointerTarget.x = x;
         pointerTarget.y = y;
@@ -241,8 +282,8 @@ export function SignalField({
       pointerTarget.active = 0;
     };
 
-    window.addEventListener('scroll', updateCachedRect, { passive: true });
-    window.addEventListener('resize', updateCachedRect, { passive: true });
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', measureRect, { passive: true });
     window.addEventListener('pointermove', onPointerMove, { passive: true });
     document.addEventListener('mouseleave', onPointerLeave);
 
@@ -271,8 +312,8 @@ export function SignalField({
       resizeObserver.disconnect();
       intersectionObserver.disconnect();
       document.removeEventListener('visibilitychange', onVisibilityChange);
-      window.removeEventListener('scroll', updateCachedRect);
-      window.removeEventListener('resize', updateCachedRect);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', measureRect);
       window.removeEventListener('pointermove', onPointerMove);
       document.removeEventListener('mouseleave', onPointerLeave);
       canvas.removeEventListener('webglcontextlost', onContextLost);

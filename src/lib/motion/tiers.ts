@@ -16,7 +16,7 @@ export const FORCED_CALM_STORAGE_KEY = 'sp-reduced';
 export function resolveTierFromCapabilities(input: CapabilityProbeInput): MotionTier {
   if (input.reducedMotion || input.forcedCalm) return 'C';
   if (input.saveData) return 'B';
-  if (input.hardwareConcurrency <= 4 || input.deviceMemory <= 4) return 'B';
+  if (input.hardwareConcurrency <= 2 || input.deviceMemory <= 2) return 'B';
   return 'A';
 }
 

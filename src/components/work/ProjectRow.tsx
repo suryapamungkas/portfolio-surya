@@ -14,7 +14,12 @@ interface ProjectRowProps {
   hidden?: boolean;
   hasRealCover?: boolean;
   prioritizeMobileThumb?: boolean;
-  onInspect?: (project: Project, anchorEl: HTMLElement | null, source: 'pointer' | 'focus') => void;
+  onInspect?: (
+    project: Project,
+    anchorEl: HTMLElement | null,
+    source: 'pointer' | 'focus',
+    pointer?: { x: number; y: number },
+  ) => void;
   onLeave?: () => void;
 }
 
@@ -111,7 +116,9 @@ export function ProjectRow({
         href={`/work/${project.slug}`}
         transitionLabel={`Case ${String(project.order).padStart(2, '0')}`}
         data-cursor="project"
-        onMouseEnter={(e) => onInspect?.(project, e.currentTarget, 'pointer')}
+        onMouseEnter={(e) =>
+          onInspect?.(project, e.currentTarget, 'pointer', { x: e.clientX, y: e.clientY })
+        }
         onMouseLeave={() => onLeave?.()}
         onFocus={(e) => onInspect?.(project, e.currentTarget, 'focus')}
         onBlur={() => onLeave?.()}

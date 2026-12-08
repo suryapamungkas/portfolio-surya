@@ -65,10 +65,19 @@ describe('Motion tier capability resolver', () => {
         reducedMotion: false,
         forcedCalm: false,
         saveData: false,
-        hardwareConcurrency: 4,
+        hardwareConcurrency: 2,
         deviceMemory: 8,
       }),
     ).toBe('B');
+    expect(
+      resolveTierFromCapabilities({
+        reducedMotion: false,
+        forcedCalm: false,
+        saveData: false,
+        hardwareConcurrency: 4,
+        deviceMemory: 8,
+      }),
+    ).toBe('A');
     expect(
       resolveTierFromCapabilities({
         reducedMotion: false,

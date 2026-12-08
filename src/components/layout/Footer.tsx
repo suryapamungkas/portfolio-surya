@@ -74,13 +74,15 @@ export function Footer() {
             <div className="flex flex-wrap items-center gap-3 pt-4 sm:pt-8">
               <CopyEmailButton />
               {siteConfig.hasResumePdf ? (
-                <a
+                <MagneticButton
                   href="/resume.pdf"
-                  className="liquid-btn inline-flex min-h-12 items-center gap-2 rounded-full border border-white/20 bg-transparent px-6 py-3 text-sm text-[var(--c-dark-text)]"
+                  external
+                  variant="obsidian"
+                  className="bg-transparent px-6 py-3 text-sm"
                 >
                   <span>Resume PDF</span>
                   <Icon name="arrow-up-right" size={15} />
-                </a>
+                </MagneticButton>
               ) : null}
               <span className="inline-flex min-h-12 items-center rounded-full border border-white/12 px-5 py-3 font-mono text-xs text-[var(--c-dark-dim)]">
                 Surabaya · 07&deg;15&apos;S 112&deg;45&apos;E

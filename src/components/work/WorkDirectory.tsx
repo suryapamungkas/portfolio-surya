@@ -143,8 +143,13 @@ export function WorkDirectory({ projects, coverAvailability }: WorkDirectoryProp
   }, [reduced, snapshotKey, tier]);
 
   const handleInspect = useCallback(
-    (project: Project, anchorEl: HTMLElement | null, source: 'pointer' | 'focus') => {
-      setActivePreview({ project, anchorEl, source });
+    (
+      project: Project,
+      anchorEl: HTMLElement | null,
+      source: 'pointer' | 'focus',
+      pointer?: { x: number; y: number },
+    ) => {
+      setActivePreview({ project, anchorEl, source, pointer });
     },
     [],
   );

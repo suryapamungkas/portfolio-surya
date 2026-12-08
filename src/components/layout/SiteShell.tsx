@@ -7,6 +7,7 @@ import { MotionProvider } from '@/components/motion/MotionProvider';
 import { SmoothScroll } from '@/components/motion/SmoothScroll';
 import { TransitionProvider } from '@/components/motion/TransitionProvider';
 import { Preloader } from '@/components/motion/Preloader';
+import { Cursor } from '@/components/motion/Cursor';
 import { SkipLink } from '@/components/layout/SkipLink';
 import { Header } from '@/components/layout/Header';
 import { FloatingMenuOrb } from '@/components/layout/FloatingMenuOrb';
@@ -15,11 +16,6 @@ import type { PaletteProjectEntry } from '@/components/cmdk/CommandPalette';
 
 const DynamicMenuOverlay = dynamic(
   () => import('@/components/layout/MenuOverlay').then((mod) => mod.MenuOverlay),
-  { ssr: false },
-);
-
-const DynamicCursor = dynamic(
-  () => import('@/components/motion/Cursor').then((mod) => mod.Cursor),
   { ssr: false },
 );
 
@@ -145,7 +141,7 @@ export function SiteShell({ children, footer, paletteProjects }: SiteShellProps)
 
           {finePointer ? (
             <ErrorBoundary fallback={null}>
-              <DynamicCursor />
+              <Cursor />
             </ErrorBoundary>
           ) : null}
 

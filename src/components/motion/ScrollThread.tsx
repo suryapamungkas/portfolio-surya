@@ -53,6 +53,7 @@ export function ScrollThread() {
 
   useEffect(() => {
     if (tier === 'C' || reduced) return;
+    if (!window.matchMedia('(min-width: 1536px)').matches) return;
     const svg = svgRef.current;
     const container = svg?.parentElement;
     if (!svg || !container) return;
