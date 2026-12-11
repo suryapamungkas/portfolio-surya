@@ -36,10 +36,10 @@ export const siteConfig = {
   experienceStartYear: 2023,
   languages: ['Indonesian (Native)', 'English (Intermediate)'] as const,
   portrait: {
-    src: '/media/portrait.webp',
+    src: '/media/portrait/surya-img.webp',
     alt: 'Monochrome portrait of Nur Hidayat Surya Pamungkas wearing a dark tailored suit and glasses',
-    width: mediaMap.portrait?.width ?? 800,
-    height: mediaMap.portrait?.height ?? 800,
+    width: mediaMap.portrait?.width ?? 830,
+    height: mediaMap.portrait?.height ?? 1000,
     blurDataURL: mediaMap.portrait?.blurDataURL,
   },
   availability: undefined as AvailabilityConfig | undefined,

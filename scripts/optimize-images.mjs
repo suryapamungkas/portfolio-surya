@@ -7,7 +7,7 @@ const artifactDir =
   'C:\\Users\\surya\\.gemini\\antigravity\\brain\\d87ebd37-d912-4884-93e4-88386477e7c9';
 const legacyPublicDir = path.join(rootDir, 'surya-portfolio', 'public');
 const outPublicBase = path.join(rootDir, 'public', 'media', 'projects');
-const outPortraitFile = path.join(rootDir, 'public', 'media', 'portrait.webp');
+const outPortraitFile = path.join(rootDir, 'public', 'media', 'portrait', 'surya-img.webp');
 const generatedJsonPath = path.join(rootDir, 'src', 'content', 'media.generated.json');
 const ogThumbsJsonPath = path.join(rootDir, 'src', 'content', 'og-thumbs.generated.json');
 
@@ -154,36 +154,40 @@ async function main() {
     );
   }
 
-  // Optimize owner portrait photo (monochrome editorial suit portrait -> 800x800 WebP <= 65 KB)
+  // Optimize owner portrait photo (monochrome editorial suit portrait -> 830x1000 WebP <= 85 KB)
+  const rootPortrait = path.join(rootDir, 'surya-img.jpg');
   const legacyPortrait = path.join(legacyPublicDir, 'formal-crop.jpg');
-  const portraitSource = fs.existsSync(legacyPortrait)
-    ? legacyPortrait
+  const portraitSource = fs.existsSync(rootPortrait)
+    ? rootPortrait
     : fs.existsSync(outPortraitFile)
       ? outPortraitFile
-      : null;
+      : fs.existsSync(legacyPortrait)
+        ? legacyPortrait
+        : null;
 
   if (portraitSource) {
     fs.mkdirSync(path.dirname(outPortraitFile), { recursive: true });
     const portraitResized = await sharp(portraitSource)
-      .resize(800, 800, { fit: 'cover', position: 'top' })
+      .rotate()
+      .resize(830, 1000, { fit: 'cover', position: 'centre' })
       .png()
       .toBuffer();
-    const { webpBuf, quality } = await encodeWithinBudget(portraitResized, 65 * 1024);
+    const { webpBuf, quality } = await encodeWithinBudget(portraitResized, 85 * 1024);
     fs.writeFileSync(outPortraitFile, webpBuf);
 
     const portraitBlur = await sharp(portraitResized)
-      .resize(20, 20, { fit: 'cover' })
+      .resize(17, 20, { fit: 'cover' })
       .webp({ quality: 45 })
       .toBuffer();
 
     metadataMap.portrait = {
-      width: 800,
-      height: 800,
+      width: 830,
+      height: 1000,
       bytes: webpBuf.length,
       blurDataURL: `data:image/webp;base64,${portraitBlur.toString('base64')}`,
     };
     console.log(
-      `Optimized portrait: ${(webpBuf.length / 1024).toFixed(1)} KB (q=${quality}) -> public/media/portrait.webp`,
+      `Optimized portrait: ${(webpBuf.length / 1024).toFixed(1)} KB (q=${quality}) -> public/media/portrait/surya-img.webp`,
     );
   }
 

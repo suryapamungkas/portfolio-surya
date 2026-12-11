@@ -138,7 +138,7 @@ export default function AboutPage() {
             data-surface="dark"
             className="w-full max-w-[22rem] overflow-hidden rounded-[22px] border border-white/12 bg-[var(--c-dark-bg)] p-4 text-[var(--c-dark-text)] shadow-[0_24px_60px_rgb(20_21_23/0.18)]"
           >
-            <div className="relative aspect-square w-full overflow-hidden rounded-[14px] bg-[#1b1e1f]">
+            <div className="relative aspect-[4/5] w-full overflow-hidden rounded-[14px] bg-[#1b1e1f]">
               <Image
                 src={siteConfig.portrait.src}
                 alt={siteConfig.portrait.alt}
