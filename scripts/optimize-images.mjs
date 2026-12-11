@@ -21,20 +21,10 @@ const COVER_SOURCES = {
   'baru-lagi': 'legacy:baru-lagi.png',
   'lexindonesia-legal-platform': 'legacy:lexindonesia-legal-platform.png',
   traveloop: 'legacy:traveloop.png',
+  'trust-chain': 'legacy:trustchain.png',
   'nusa-decarb': 'legacy:nusa-decarb.png',
   'adidas-pure-concept': 'legacy:adidas-pure-concept.png',
-  'trust-chain': 'legacy:trustchain.png',
   'smart-vegetable-detector': 'legacy:smart-vegetable-detector.png',
-  'document-intelligence-pipeline': 'artifact:document_intelligence_pipeline_1796544761596.jpg',
-  'penagihan-piutang': 'artifact:penagihan_piutang_1796544771625.jpg',
-  'llm-evaluation-dashboard': 'artifact:llm_evaluation_dashboard_1796545000682.jpg',
-  'end-to-end-mlops-wine-quality': null,
-  'food-lens': 'artifact:food_lens_1796544817537.jpg',
-  'relief-ledger': 'artifact:relief_ledger_1796544911987.jpg',
-  'vehicle-reservation-system': 'artifact:vehicle_reservation_system_1796544846444.jpg',
-  gocheck: 'artifact:gocheck_1796544857040.jpg',
-  cosai: 'artifact:cosai_1796544876212.jpg',
-  'edu-snakes-ladders': 'artifact:edu_snakes_ladders_1796544887495.jpg',
 };
 
 function buildMlopsPipelineSvg() {

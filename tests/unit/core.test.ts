@@ -24,7 +24,7 @@ describe('Page transition state machine', () => {
 
   it('formats mono destination labels consistently', () => {
     expect(formatDestinationLabel('/work')).toBe('→ Work');
-    expect(formatDestinationLabel('/work/cosai', 'Case 11')).toBe('→ Case 11');
+    expect(formatDestinationLabel('/work/baru-lagi', 'Case 01')).toBe('→ Case 01');
   });
 });
 
@@ -91,8 +91,8 @@ describe('Motion tier capability resolver', () => {
 });
 
 describe('Project, certification, and timeline content schemas', () => {
-  it('validates all 17 projects, 17 certifications, and 3 timeline items', () => {
-    expect(projects).toHaveLength(17);
+  it('validates all 7 projects, 17 certifications, and 3 timeline items', () => {
+    expect(projects).toHaveLength(7);
     for (const p of projects) {
       expect(() => ProjectSchema.parse(p)).not.toThrow();
     }
@@ -133,18 +133,20 @@ describe('Time Bridge utilities', () => {
 });
 
 describe('Work filter utilities', () => {
-  it('builds counts from data without empty Client chip', () => {
+  it('builds counts from data without unused Client/Research chips', () => {
     const chips = buildFilterChips(projects);
-    expect(chips.find((c) => c.value === 'all')?.count).toBe(17);
+    expect(chips.find((c) => c.value === 'all')?.count).toBe(7);
     expect(chips.find((c) => c.value === 'client')).toBeUndefined();
-    expect(chips.find((c) => c.value === 'research')?.count).toBe(3);
+    expect(chips.find((c) => c.value === 'research')).toBeUndefined();
+    expect(chips.find((c) => c.value === 'product')?.count).toBe(5);
+    expect(chips.find((c) => c.value === 'experiment')?.count).toBe(2);
   });
 
   it('normalizes invalid filters to all and filters correctly', () => {
     const chips = buildFilterChips(projects);
     expect(normalizeWorkFilter('unknown', chips)).toBe('all');
     expect(normalizeWorkFilter('experiment', chips)).toBe('experiment');
-    expect(filterProjects(projects, 'experiment')).toHaveLength(3);
+    expect(filterProjects(projects, 'experiment')).toHaveLength(2);
   });
 });
 

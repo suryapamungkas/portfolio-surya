@@ -50,5 +50,5 @@ export const traveloop: Project = {
   },
   accent: '#c8ff4a',
   featured: true,
-  order: 5,
+  order: 3,
 };

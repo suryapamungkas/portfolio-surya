@@ -48,6 +48,6 @@ export const nusaDecarb: Project = {
     },
   },
   accent: '#c8ff4a',
-  featured: false,
-  order: 7,
+  featured: true,
+  order: 5,
 };

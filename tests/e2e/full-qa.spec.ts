@@ -1,14 +1,7 @@
 import { expect, test } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
-const CORE_ROUTES = [
-  '/',
-  '/work',
-  '/work/document-intelligence-pipeline',
-  '/about',
-  '/lab',
-  '/contact',
-];
+const CORE_ROUTES = ['/', '/work', '/work/baru-lagi', '/about', '/lab', '/contact'];
 
 test.describe('Phase 5 Full QA, Accessibility, Resilience & Performance Gates', () => {
   test('zero console errors/warnings, valid landmarks, and strict heading hierarchy across all routes', async ({
@@ -118,16 +111,16 @@ test.describe('Phase 5 Full QA, Accessibility, Resilience & Performance Gates', 
     test.skip(testInfo.project.name === 'no-js', 'Interactive JS filter test');
 
     await page.goto('/work');
-    await expect(page.locator('main ul[role="list"] > li[data-flip-id]')).toHaveCount(17);
+    await expect(page.locator('main ul[role="list"] > li[data-flip-id]')).toHaveCount(7);
 
-    const researchBtn = page.getByRole('button', { name: /Research/i });
-    await researchBtn.click();
+    const experimentBtn = page.getByRole('button', { name: /Experiment/i });
+    await experimentBtn.click();
 
-    await expect(page).toHaveURL(/\?type=research$/);
-    await expect(researchBtn).toHaveAttribute('aria-pressed', 'true');
-    await expect(page.locator('main ul[role="list"] > li[data-flip-id]')).toHaveCount(17);
+    await expect(page).toHaveURL(/\?type=experiment$/);
+    await expect(experimentBtn).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('main ul[role="list"] > li[data-flip-id]')).toHaveCount(7);
     await expect(page.locator('main ul[role="list"] > li[data-flip-id]:not([hidden])')).toHaveCount(
-      3,
+      2,
     );
   });
 
@@ -155,14 +148,14 @@ test.describe('Phase 5 Full QA, Accessibility, Resilience & Performance Gates', 
     await expect(combobox).toBeHidden();
     await expect(triggerBtn).toBeFocused();
 
-    // Reopen, filter for gocheck, and press Enter to navigate
+    // Reopen, filter for traveloop, and press Enter to navigate
     await page.keyboard.press('Control+k');
     await expect(combobox).toBeVisible();
-    await combobox.fill('gocheck');
+    await combobox.fill('traveloop');
     await page.keyboard.press('Enter');
 
-    await expect(page).toHaveURL(/\/work\/gocheck$/);
-    await expect(page.locator('main h1')).toContainText('gocheck');
+    await expect(page).toHaveURL(/\/work\/traveloop$/);
+    await expect(page.locator('main h1')).toContainText('Traveloop');
   });
 
   test('Lab L1 & L2 experiments operate completely via keyboard and range controls', async ({

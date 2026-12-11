@@ -50,5 +50,5 @@ export const lexIndonesiaLegalPlatform: Project = {
   },
   accent: '#c8ff4a',
   featured: true,
-  order: 3,
+  order: 2,
 };

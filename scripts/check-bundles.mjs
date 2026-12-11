@@ -21,7 +21,7 @@ function findHtmlFile(route) {
   return path.join(nextDir, 'server', 'app', ...segments) + '.html';
 }
 
-const ROUTES = ['/', '/work', '/work/document-intelligence-pipeline', '/about', '/lab', '/contact'];
+const ROUTES = ['/', '/work', '/work/baru-lagi', '/about', '/lab', '/contact'];
 
 const errors = [];
 const routeRows = [];

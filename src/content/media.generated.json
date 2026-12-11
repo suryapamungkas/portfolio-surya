@@ -41,66 +41,6 @@
     "bytes": 27870,
     "blurDataURL": "data:image/webp;base64,UklGRk4AAABXRUJQVlA4IEIAAACQAwCdASoUAA0APt1apkyopSOiMAgBEBuJZQCsACFsnBRhGDsAAP70KggyDx8ZRoEArrqZWLd1gf9RPYdnEW8AAAA="
   },
-  "document-intelligence-pipeline": {
-    "width": 1600,
-    "height": 1000,
-    "bytes": 53674,
-    "blurDataURL": "data:image/webp;base64,UklGRk4AAABXRUJQVlA4IEIAAABQAwCdASoUAA0APt1cpkyopSOiMAgBEBuJZwAAW+wdoR2AAAD+9W5OQFT1AES/muojDhCCFYtyZ9afP8A8TyKAAAA="
-  },
-  "penagihan-piutang": {
-    "width": 1600,
-    "height": 1000,
-    "bytes": 43148,
-    "blurDataURL": "data:image/webp;base64,UklGRkQAAABXRUJQVlA4IDgAAAAQAwCdASoUAA0APt1eqE0opSQiMAgBEBuJaQAAelORyAAA/vDcz05duaf5bUWcDSvwFk74AAAAAA=="
-  },
-  "llm-evaluation-dashboard": {
-    "width": 1600,
-    "height": 1000,
-    "bytes": 51948,
-    "blurDataURL": "data:image/webp;base64,UklGRjYAAABXRUJQVlA4ICoAAACwAgCdASoUAA0APt1apkyopSOiMAgBEBuJaQAAeyAA/vD8TLAZiqWAgAA="
-  },
-  "end-to-end-mlops-wine-quality": {
-    "width": 1600,
-    "height": 1000,
-    "bytes": 19502,
-    "blurDataURL": "data:image/webp;base64,UklGRjQAAABXRUJQVlA4ICgAAACwAgCdASoUAA0APt1cpkyopSOiMAgBEBuJaQAAeyAA/vHlfMFLAAAA"
-  },
-  "food-lens": {
-    "width": 1600,
-    "height": 1000,
-    "bytes": 73246,
-    "blurDataURL": "data:image/webp;base64,UklGRjYAAABXRUJQVlA4ICoAAACwAgCdASoUAA0APt1apkyopSOiMAgBEBuJaQAAeyAA/vDuLFg1w3fCAAA="
-  },
-  "relief-ledger": {
-    "width": 1600,
-    "height": 1000,
-    "bytes": 52644,
-    "blurDataURL": "data:image/webp;base64,UklGRj4AAABXRUJQVlA4IDIAAAAwAwCdASoUAA0APt1cpkyopSOiMAgBEBuJaQAAW+wH8IQAAP71bDkW/CberZo4E8AAAA=="
-  },
-  "vehicle-reservation-system": {
-    "width": 1600,
-    "height": 1000,
-    "bytes": 29154,
-    "blurDataURL": "data:image/webp;base64,UklGRkAAAABXRUJQVlA4IDQAAABQAwCdASoUAA0APt1apkyopSOiMAgBEBuJaQAAW+qxzBckAAD+9WeIyWQu53VzgyiBegAA"
-  },
-  "gocheck": {
-    "width": 1600,
-    "height": 1000,
-    "bytes": 52832,
-    "blurDataURL": "data:image/webp;base64,UklGRjgAAABXRUJQVlA4ICwAAABQAwCdASoUAA0APt1apkyopSOiMAgBEBuJaQAAW+uJF7YH8AD+9WeCnnegAA=="
-  },
-  "cosai": {
-    "width": 1600,
-    "height": 1000,
-    "bytes": 28406,
-    "blurDataURL": "data:image/webp;base64,UklGRkwAAABXRUJQVlA4IEAAAABwAwCdASoUAA0APt1apkyopSOiMAgBEBuJaQAAW+vmTFy41QAA/vV0hMdupBMcvhlyYY+2FFT+IaONFN13qOAA"
-  },
-  "edu-snakes-ladders": {
-    "width": 1600,
-    "height": 1000,
-    "bytes": 31262,
-    "blurDataURL": "data:image/webp;base64,UklGRjYAAABXRUJQVlA4ICoAAACwAgCdASoUAA0APt1cpkyopSOiMAgBEBuJaQAAeyAA/vEbI+ttHZb+EAA="
-  },
   "portrait": {
     "width": 830,
     "height": 1000,

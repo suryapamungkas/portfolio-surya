@@ -1,4 +1,3 @@
-// [DRAFT] Paraphrased strictly from github.com/suryapamungkas/trust-chain README.
 import type { Project } from '../schemas';
 
 const README_SOURCE = 'https://github.com/suryapamungkas/trust-chain/blob/main/README.md';
@@ -68,5 +67,5 @@ export const trustChain: Project = {
   },
   accent: '#c8ff4a',
   featured: true,
-  order: 6,
+  order: 4,
 };

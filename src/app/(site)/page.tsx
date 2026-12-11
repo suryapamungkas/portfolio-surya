@@ -43,23 +43,22 @@ const CAPABILITIES = [
   {
     title: 'AI & Data',
     description:
-      'Layout-aware OCR, hybrid BM25 and pgvector retrieval, LangGraph agents, LLM evaluation harnesses, and offline on-device inference.',
-    tools: ['Python', 'FastAPI', 'LangGraph', 'pgvector', 'TensorFlow.js', 'Transformers.js'],
+      'Applied machine learning, on-device browser inference with TensorFlow.js and Transformers.js, and anomaly detection workflows.',
+    tools: ['Python', 'TensorFlow.js', 'Transformers.js', 'ONNX Runtime', 'WebGPU', 'Recharts'],
     proof: [
-      { label: 'Document Intelligence Pipeline', href: '/work/document-intelligence-pipeline' },
-      { label: 'Penagihan Piutang Agent', href: '/work/penagihan-piutang' },
       { label: 'Smart Vegetable Detector', href: '/work/smart-vegetable-detector' },
+      { label: 'TrustChain UMKM', href: '/work/trust-chain' },
     ],
   },
   {
     title: 'Cloud & Delivery',
     description:
-      'Google Cloud back-end foundations, reproducible ML pipelines, containerized services, Prometheus metrics, and automated test gates.',
-    tools: ['Google Cloud', 'Docker', 'MLflow', 'GitHub Actions', 'Prometheus', 'PostgreSQL'],
+      'Google Cloud back-end foundations, relational database modeling, ESG & compliance portals, and automated test gates.',
+    tools: ['Google Cloud', 'Docker', 'Prisma', 'MySQL', 'PostgreSQL', 'Vitest'],
     proof: [
-      { label: 'Wine Quality MLOps Pipeline', href: '/work/end-to-end-mlops-wine-quality' },
+      { label: 'NusaDecarb ESG Platform', href: '/work/nusa-decarb' },
+      { label: 'Adidas Pure Concept', href: '/work/adidas-pure-concept' },
       { label: 'TrustChain UMKM', href: '/work/trust-chain' },
-      { label: 'gocheck CLI', href: '/work/gocheck' },
     ],
   },
 ] as const;
@@ -267,8 +266,9 @@ export default function HomePage() {
               </h2>
             </div>
             <p className="font-mono text-xs text-[var(--c-light-dim)]">
-              {String(featuredProjects.length).padStart(2, '0')} featured &middot; {projects.length}{' '}
-              total builds
+              {featuredProjects.length === projects.length
+                ? `${String(projects.length).padStart(2, '0')} selected builds`
+                : `${String(featuredProjects.length).padStart(2, '0')} featured · ${projects.length} total builds`}
             </p>
           </div>
 

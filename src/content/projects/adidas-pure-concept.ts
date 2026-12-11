@@ -49,6 +49,6 @@ export const adidasPureConcept: Project = {
     },
   },
   accent: '#c8ff4a',
-  featured: false,
-  order: 8,
+  featured: true,
+  order: 6,
 };

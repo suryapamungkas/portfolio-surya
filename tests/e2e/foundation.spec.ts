@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-const ROUTES = ['/', '/work', '/work/document-intelligence-pipeline', '/about', '/lab', '/contact'];
+const ROUTES = ['/', '/work', '/work/baru-lagi', '/about', '/lab', '/contact'];
 
 test.describe('Phase 1 Foundation & No-JS verification', () => {
   test('renders full readable HTML without JavaScript on all routes', async ({ browser }) => {
@@ -28,14 +28,12 @@ test.describe('Phase 1 Foundation & No-JS verification', () => {
 
     await page.goto('/');
     await expect(page.locator('main')).toContainText('Surya Pamungkas');
-    await expect(page.locator('main')).toContainText('Document Intelligence Pipeline');
+    await expect(page.locator('main')).toContainText('BaruLagi');
     await expect(page.locator('nav[aria-label="Primary"] a')).toHaveCount(4);
 
     await page.goto('/work');
-    await expect(page.locator('main ul[role="list"] > li')).toHaveCount(17);
-    await expect(page.locator('main a[href="/work/document-intelligence-pipeline"]')).toHaveCount(
-      1,
-    );
+    await expect(page.locator('main ul[role="list"] > li')).toHaveCount(7);
+    await expect(page.locator('main a[href="/work/smart-vegetable-detector"]')).toHaveCount(1);
     await expect(page.locator('main a[href="/work/baru-lagi"]')).toHaveCount(1);
 
     await page.goto('/contact');

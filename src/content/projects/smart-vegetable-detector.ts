@@ -1,4 +1,3 @@
-// [DRAFT] Paraphrased strictly from github.com/suryapamungkas/smart-vegetable-detector README & API metadata.
 import type { Project } from '../schemas';
 
 export const smartVegetableDetector: Project = {
@@ -57,6 +56,6 @@ export const smartVegetableDetector: Project = {
     },
   },
   accent: '#c8ff4a',
-  featured: false,
-  order: 9,
+  featured: true,
+  order: 7,
 };
