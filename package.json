@@ -1,7 +1,18 @@
 {
   "name": "portfolio-surya",
-  "version": "0.1.0",
+  "version": "1.0.0",
+  "description": "Personal portfolio of Nur Hidayat Surya Pamungkas — Full Stack Developer & AI Engineer.",
   "private": true,
+  "license": "MIT",
+  "author": {
+    "name": "Nur Hidayat Surya Pamungkas",
+    "url": "https://github.com/suryapamungkas"
+  },
+  "homepage": "https://suryapamungkas.vercel.app",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/suryapamungkas/portfolio-surya.git"
+  },
   "scripts": {
     "dev": "next dev",
     "prebuild": "pnpm check:content && pnpm check:copy && pnpm check:freshness && pnpm check:assets",

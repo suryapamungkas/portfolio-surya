@@ -3,68 +3,20 @@ import path from 'node:path';
 import sharp from 'sharp';
 
 const rootDir = process.cwd();
-const artifactDir =
-  'C:\\Users\\surya\\.gemini\\antigravity\\brain\\d87ebd37-d912-4884-93e4-88386477e7c9';
-const legacyPublicDir = path.join(rootDir, 'surya-portfolio', 'public');
 const outPublicBase = path.join(rootDir, 'public', 'media', 'projects');
 const outPortraitFile = path.join(rootDir, 'public', 'media', 'portrait', 'surya-img.webp');
 const generatedJsonPath = path.join(rootDir, 'src', 'content', 'media.generated.json');
 const ogThumbsJsonPath = path.join(rootDir, 'src', 'content', 'og-thumbs.generated.json');
 
-/**
- * Source manifest for all 17 project covers:
- * - 'legacy:<file>' optimizes real UI screenshots from surya-portfolio/public
- * - 'artifact:<file>' uses Quiet Signal studio artwork
- * - null generates the deterministic Quiet Signal SVG pipeline
- */
-const COVER_SOURCES = {
-  'baru-lagi': 'legacy:baru-lagi.png',
-  'lexindonesia-legal-platform': 'legacy:lexindonesia-legal-platform.png',
-  traveloop: 'legacy:traveloop.png',
-  'trust-chain': 'legacy:trustchain.png',
-  'nusa-decarb': 'legacy:nusa-decarb.png',
-  'adidas-pure-concept': 'legacy:adidas-pure-concept.png',
-  'smart-vegetable-detector': 'legacy:smart-vegetable-detector.png',
-};
-
-function buildMlopsPipelineSvg() {
-  const dots = [];
-  for (let y = 140; y <= 860; y += 30) {
-    for (let x = 160; x <= 1440; x += 30) {
-      dots.push(`<circle cx="${x}" cy="${y}" r="1.15" fill="#ece9e2" fill-opacity="0.17" />`);
-    }
-  }
-
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000">
-  <defs>
-    <filter id="signalGlow" x="-20%" y="-40%" width="140%" height="180%">
-      <feGaussianBlur stdDeviation="6" result="blur" />
-      <feMerge>
-        <feMergeNode in="blur" />
-        <feMergeNode in="SourceGraphic" />
-      </feMerge>
-    </filter>
-  </defs>
-  <rect width="1600" height="1000" fill="#030303" />
-  <g>${dots.join('')}</g>
-  <rect x="200" y="230" width="1200" height="540" fill="none" stroke="#ece9e2" stroke-opacity="0.09" stroke-width="1" />
-  <circle cx="350" cy="500" r="88" fill="#0b0b0c" fill-opacity="0.65" stroke="#ece9e2" stroke-opacity="0.78" stroke-width="1.5" />
-  <circle cx="350" cy="500" r="56" fill="none" stroke="#ece9e2" stroke-opacity="0.28" stroke-width="1" />
-  <polygon points="650,398 752,500 650,602 548,500" fill="#0b0b0c" fill-opacity="0.65" stroke="#ece9e2" stroke-opacity="0.78" stroke-width="1.5" />
-  <polygon points="650,434 716,500 650,566 584,500" fill="none" stroke="#ece9e2" stroke-opacity="0.28" stroke-width="1" />
-  <polygon points="950,404 1034,452 1034,548 950,596 866,548 866,452" fill="#0b0b0c" fill-opacity="0.65" stroke="#ece9e2" stroke-opacity="0.78" stroke-width="1.5" />
-  <polygon points="950,440 1002,470 1002,530 950,560 898,530 898,470" fill="none" stroke="#ece9e2" stroke-opacity="0.28" stroke-width="1" />
-  <rect x="1172" y="422" width="156" height="156" fill="#0b0b0c" fill-opacity="0.65" stroke="#ece9e2" stroke-opacity="0.78" stroke-width="1.5" />
-  <rect x="1204" y="454" width="92" height="92" fill="none" stroke="#ece9e2" stroke-opacity="0.28" stroke-width="1" />
-  <g filter="url(#signalGlow)">
-    <line x1="210" y1="500" x2="1390" y2="500" stroke="#c8ff4a" stroke-width="2.5" />
-    <circle cx="350" cy="500" r="6" fill="#c8ff4a" />
-    <circle cx="650" cy="500" r="6" fill="#c8ff4a" />
-    <circle cx="950" cy="500" r="6" fill="#c8ff4a" />
-    <circle cx="1250" cy="500" r="6" fill="#c8ff4a" />
-  </g>
-</svg>`;
-}
+const PROJECT_SLUGS = [
+  'baru-lagi',
+  'lexindonesia-legal-platform',
+  'traveloop',
+  'trust-chain',
+  'nusa-decarb',
+  'adidas-pure-concept',
+  'smart-vegetable-detector',
+];
 
 async function encodeWithinBudget(resizedBuffer, maxBytes = 115 * 1024) {
   let quality = 82;
@@ -83,38 +35,15 @@ async function main() {
   const metadataMap = {};
   const ogThumbsMap = {};
 
-  for (const [slug, spec] of Object.entries(COVER_SOURCES)) {
+  for (const slug of PROJECT_SLUGS) {
     const outDir = path.join(outPublicBase, slug);
-    fs.mkdirSync(outDir, { recursive: true });
     const outFile = path.join(outDir, 'cover.webp');
-
-    let sourceInput;
-    let position = 'centre';
-    if (typeof spec === 'string' && spec.startsWith('legacy:')) {
-      const candidate = path.join(legacyPublicDir, spec.slice('legacy:'.length));
-      position = 'top';
-      if (fs.existsSync(candidate)) {
-        sourceInput = candidate;
-      } else if (fs.existsSync(outFile)) {
-        sourceInput = outFile;
-      } else {
-        throw new Error(`Missing legacy screenshot for ${slug}: ${candidate}`);
-      }
-    } else if (typeof spec === 'string' && spec.startsWith('artifact:')) {
-      const candidate = path.join(artifactDir, spec.slice('artifact:'.length));
-      if (fs.existsSync(candidate)) {
-        sourceInput = candidate;
-      } else if (fs.existsSync(outFile)) {
-        sourceInput = outFile;
-      } else {
-        throw new Error(`Missing artifact image for ${slug}: ${candidate}`);
-      }
-    } else {
-      sourceInput = Buffer.from(buildMlopsPipelineSvg(), 'utf8');
+    if (!fs.existsSync(outFile)) {
+      throw new Error(`Missing project cover for ${slug}: ${outFile}`);
     }
 
-    const resizedRaw = await sharp(sourceInput)
-      .resize(1600, 1000, { fit: 'cover', position })
+    const resizedRaw = await sharp(outFile)
+      .resize(1600, 1000, { fit: 'cover', position: 'top' })
       .png()
       .toBuffer();
 
@@ -144,20 +73,8 @@ async function main() {
     );
   }
 
-  // Optimize owner portrait photo (monochrome editorial suit portrait -> 830x1000 WebP <= 85 KB)
-  const rootPortrait = path.join(rootDir, 'surya-img.jpg');
-  const legacyPortrait = path.join(legacyPublicDir, 'formal-crop.jpg');
-  const portraitSource = fs.existsSync(rootPortrait)
-    ? rootPortrait
-    : fs.existsSync(outPortraitFile)
-      ? outPortraitFile
-      : fs.existsSync(legacyPortrait)
-        ? legacyPortrait
-        : null;
-
-  if (portraitSource) {
-    fs.mkdirSync(path.dirname(outPortraitFile), { recursive: true });
-    const portraitResized = await sharp(portraitSource)
+  if (fs.existsSync(outPortraitFile)) {
+    const portraitResized = await sharp(outPortraitFile)
       .rotate()
       .resize(830, 1000, { fit: 'cover', position: 'centre' })
       .png()

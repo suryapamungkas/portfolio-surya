@@ -99,7 +99,7 @@ export function Footer() {
                 Version
               </p>
               <p className="mt-2 font-mono text-xs text-[var(--c-dark-text)]">
-                &copy; {year} {siteConfig.name} &middot; Updated {updated}
+                &copy; {year} {siteConfig.fullName} &middot; Updated {updated}
               </p>
             </div>
 

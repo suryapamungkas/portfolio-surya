@@ -5,8 +5,8 @@ export function buildPersonJsonLd() {
   return {
     '@context': 'https://schema.org',
     '@type': 'Person',
-    name: siteConfig.name,
-    alternateName: [...siteConfig.nameVariants],
+    name: siteConfig.fullName,
+    alternateName: [siteConfig.name],
     jobTitle: siteConfig.role,
     description: siteConfig.description,
     url: siteConfig.url,
@@ -40,6 +40,11 @@ export function buildWebSiteJsonLd() {
     name: `${siteConfig.name} — ${siteConfig.role}`,
     url: siteConfig.url,
     description: siteConfig.description,
+    author: {
+      '@type': 'Person',
+      name: siteConfig.fullName,
+      url: siteConfig.url,
+    },
   };
 }
 
@@ -53,7 +58,7 @@ export function buildProjectCreativeWorkJsonLd(project: Project) {
     url: `${siteConfig.url}/work/${project.slug}`,
     creator: {
       '@type': 'Person',
-      name: siteConfig.name,
+      name: siteConfig.fullName,
       url: siteConfig.url,
     },
     keywords: [...project.services, ...project.stack],
