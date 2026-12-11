@@ -10,10 +10,7 @@ type IconName =
   | 'copy'
   | 'check'
   | 'close'
-  | 'menu'
-  | 'command'
-  | 'pause'
-  | 'play';
+  | 'command';
 
 interface IconProps extends SVGProps<SVGSVGElement> {
   name: IconName;
@@ -106,30 +103,10 @@ export function Icon({ name, size = 16, className, ...props }: IconProps) {
           <path d="M18 6 6 18" />
         </svg>
       );
-    case 'menu':
-      return (
-        <svg {...shared}>
-          <path d="M4 8h16" />
-          <path d="M4 16h16" />
-        </svg>
-      );
     case 'command':
       return (
         <svg {...shared}>
           <path d="M18 3a3 3 0 0 0-3 3v12a3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3H6a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3V6a3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3h12a3 3 0 0 0 3-3 3 3 0 0 0-3-3Z" />
-        </svg>
-      );
-    case 'pause':
-      return (
-        <svg {...shared}>
-          <path d="M9 6v12" />
-          <path d="M15 6v12" />
-        </svg>
-      );
-    case 'play':
-      return (
-        <svg {...shared}>
-          <polygon points="7 5 19 12 7 19 7 5" fill="currentColor" stroke="none" />
         </svg>
       );
   }

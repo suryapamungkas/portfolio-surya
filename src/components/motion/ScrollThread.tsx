@@ -4,11 +4,10 @@ import { useEffect, useRef, useState } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { DrawSVGPlugin } from 'gsap/DrawSVGPlugin';
-import { useGSAP } from '@gsap/react';
 import { useMotion } from './MotionProvider';
 
 if (typeof window !== 'undefined') {
-  gsap.registerPlugin(ScrollTrigger, DrawSVGPlugin, useGSAP);
+  gsap.registerPlugin(ScrollTrigger, DrawSVGPlugin);
 }
 
 interface SectionGeometry {
@@ -92,16 +91,16 @@ export function ScrollThread() {
     };
   }, [reduced, tier]);
 
-  useGSAP(
-    () => {
-      if (tier !== 'A' || reduced || geometry.height <= 0) return;
+  useEffect(() => {
+    if (tier !== 'A' || reduced || geometry.height <= 0) return;
 
-      const svg = svgRef.current;
-      const container = svg?.parentElement;
-      const pathEl = activePathRef.current;
-      const dotEl = headDotRef.current;
-      if (!svg || !container || !pathEl || !dotEl) return;
+    const svg = svgRef.current;
+    const container = svg?.parentElement;
+    const pathEl = activePathRef.current;
+    const dotEl = headDotRef.current;
+    if (!svg || !container || !pathEl || !dotEl) return;
 
+    const ctx = gsap.context(() => {
       void DrawSVGPlugin;
 
       gsap.set(pathEl, { drawSVG: '0%' });
@@ -120,13 +119,10 @@ export function ScrollThread() {
           },
         },
       });
-    },
-    {
-      scope: svgRef,
-      dependencies: [tier, reduced, geometry.height, geometry.pathD],
-      revertOnUpdate: true,
-    },
-  );
+    }, svg);
+
+    return () => ctx.revert();
+  }, [tier, reduced, geometry.height, geometry.pathD]);
 
   if (tier === 'C' || reduced) {
     return null;

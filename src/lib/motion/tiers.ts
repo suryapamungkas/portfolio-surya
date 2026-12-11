@@ -9,6 +9,16 @@ export interface CapabilityProbeInput {
 }
 
 export const FORCED_CALM_STORAGE_KEY = 'sp-reduced';
+export const FINE_POINTER_QUERY = '(hover: hover) and (pointer: fine)';
+export const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
+
+export function isFinePointer(): boolean {
+  return typeof window !== 'undefined' && window.matchMedia(FINE_POINTER_QUERY).matches;
+}
+
+export function prefersReducedMotion(): boolean {
+  return typeof window !== 'undefined' && window.matchMedia(REDUCED_MOTION_QUERY).matches;
+}
 
 /**
  * Pure tier resolver used by both runtime detection and unit tests.
@@ -26,7 +36,7 @@ export function resolveTierFromCapabilities(input: CapabilityProbeInput): Motion
 export function detectInitialTier(): MotionTier {
   if (typeof window === 'undefined') return 'A';
 
-  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reducedMotion = prefersReducedMotion();
   let forcedCalm = false;
   try {
     forcedCalm = window.localStorage.getItem(FORCED_CALM_STORAGE_KEY) === '1';

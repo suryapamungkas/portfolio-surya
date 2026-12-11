@@ -3,6 +3,7 @@
 import { useEffect, useRef } from 'react';
 import { loadGsap } from '@/lib/motion/gsap';
 import { MOTION_DURATIONS, MOTION_EASES } from '@/lib/motion/eases';
+import { isFinePointer } from '@/lib/motion/tiers';
 import { useMotion } from './MotionProvider';
 
 type CursorMode = 'hidden' | 'project';
@@ -40,8 +41,7 @@ export function Cursor() {
   const isEnabled = tier !== 'C' && !reduced;
 
   useEffect(() => {
-    if (!isEnabled) return;
-    if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+    if (!isEnabled || !isFinePointer()) return;
 
     const root = rootRef.current;
     const badge = badgeRef.current;

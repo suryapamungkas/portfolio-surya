@@ -4,7 +4,6 @@ import type { ReactNode } from 'react';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import { cn } from '@/lib/utils/cn';
-import { siteConfig } from '@/content/site.config';
 import { useMagnetic } from '@/lib/motion/useMagnetic';
 import { Icon } from '@/components/ui/Icon';
 import { TransitionLink } from '@/components/motion/TransitionLink';
@@ -16,7 +15,15 @@ const NAV_ITEMS = [
   { href: '/contact', label: 'Contact' },
 ] as const;
 
+export interface HeaderBrandPortrait {
+  src: string;
+  width: number;
+  height: number;
+}
+
 interface HeaderProps {
+  brandName: string;
+  brandPortrait: HeaderBrandPortrait;
   onOpenMenu?: () => void;
   onOpenPalette?: () => void;
   menuOpen?: boolean;
@@ -48,7 +55,13 @@ function MagneticNavItem({ children, className }: { children: ReactNode; classNa
  * Single semantic primary nav list (4 links preserved for no-JS & accessibility) with
  * subtle elastic magnetic pull on fine pointers.
  */
-export function Header({ onOpenMenu, onOpenPalette, menuOpen = false }: HeaderProps) {
+export function Header({
+  brandName,
+  brandPortrait,
+  onOpenMenu,
+  onOpenPalette,
+  menuOpen = false,
+}: HeaderProps) {
   const pathname = usePathname();
   const isHome = pathname === '/';
   const isDarkContact = pathname === '/contact';
@@ -74,7 +87,7 @@ export function Header({ onOpenMenu, onOpenPalette, menuOpen = false }: HeaderPr
           <TransitionLink
             href="/"
             transitionLabel="Home"
-            aria-label={`${siteConfig.name} — home`}
+            aria-label={`${brandName} — home`}
             className={cn(
               'group inline-flex min-h-11 items-center gap-2.5 text-[0.95rem] font-normal tracking-[-0.01em] transition-colors',
               isDarkTop ? 'text-[var(--c-dark-text)]' : 'text-[var(--c-light-text)]',
@@ -85,17 +98,17 @@ export function Header({ onOpenMenu, onOpenPalette, menuOpen = false }: HeaderPr
               className="relative inline-flex h-7 w-7 shrink-0 overflow-hidden rounded-full border border-current/25 bg-[var(--c-dark-surface-1)]"
             >
               <Image
-                src={siteConfig.portrait.src}
+                src={brandPortrait.src}
                 alt=""
-                width={siteConfig.portrait.width}
-                height={siteConfig.portrait.height}
+                width={brandPortrait.width}
+                height={brandPortrait.height}
                 sizes="28px"
                 className="h-full w-full object-cover object-top transition-transform duration-500 ease-[var(--ease-out-expo)] group-hover:scale-110"
               />
             </span>
             <span className="text-roll-wrap leading-snug">
               <span className="text-roll-track">
-                <span>{siteConfig.name}</span>
+                <span>{brandName}</span>
                 <span
                   className={cn(
                     'text-roll-clone whitespace-nowrap',

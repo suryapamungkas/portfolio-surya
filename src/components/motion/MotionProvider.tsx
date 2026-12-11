@@ -9,7 +9,14 @@ import {
   useSyncExternalStore,
   type ReactNode,
 } from 'react';
-import { detectInitialTier, FORCED_CALM_STORAGE_KEY, type MotionTier } from '@/lib/motion/tiers';
+import {
+  detectInitialTier,
+  FORCED_CALM_STORAGE_KEY,
+  isFinePointer,
+  prefersReducedMotion,
+  REDUCED_MOTION_QUERY,
+  type MotionTier,
+} from '@/lib/motion/tiers';
 import { startFpsProbe } from '@/lib/motion/fps-probe';
 
 interface MotionSnapshot {
@@ -30,7 +37,7 @@ const listeners = new Set<() => void>();
 
 function computeSnapshot(): MotionSnapshot {
   if (typeof window === 'undefined') return SERVER_SNAPSHOT;
-  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reducedMotion = prefersReducedMotion();
   let forcedCalm = false;
   try {
     forcedCalm = window.localStorage.getItem(FORCED_CALM_STORAGE_KEY) === '1';
@@ -72,7 +79,7 @@ function subscribeMotionStore(listener: () => void): () => void {
     clientSnapshot = computeSnapshot();
   }
 
-  const mql = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const mql = window.matchMedia(REDUCED_MOTION_QUERY);
   const onMediaChange = () => emitChange();
   mql.addEventListener('change', onMediaChange);
 
@@ -120,7 +127,7 @@ export function MotionProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (snapshot.tier !== 'A' || fpsDowngraded) return;
-    if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+    if (!isFinePointer()) return;
     const stopProbe = startFpsProbe(() => {
       fpsDowngraded = true;
       emitChange();

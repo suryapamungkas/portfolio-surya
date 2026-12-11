@@ -57,6 +57,7 @@ export function Preloader({ greetings }: PreloaderProps) {
     let cancelled = false;
     let greetingInterval: ReturnType<typeof setInterval> | null = null;
     let finishTimeout: ReturnType<typeof setTimeout> | null = null;
+    let readyTimeout: ReturnType<typeof setTimeout> | null = null;
     let exitTween: { kill: () => void } | null = null;
 
     void loadGsap().then((gsap) => {
@@ -67,6 +68,7 @@ export function Preloader({ greetings }: PreloaderProps) {
         cancelled = true;
         if (greetingInterval) clearInterval(greetingInterval);
         if (finishTimeout) clearTimeout(finishTimeout);
+        if (readyTimeout) clearTimeout(readyTimeout);
 
         try {
           window.sessionStorage.setItem('sp-booted', '1');
@@ -181,7 +183,7 @@ export function Preloader({ greetings }: PreloaderProps) {
         if (cancelled) return;
         const elapsed = performance.now() - startedAt;
         const remaining = Math.max(0, minMs - elapsed);
-        setTimeout(finishBoot, remaining);
+        readyTimeout = setTimeout(finishBoot, remaining);
       });
     });
 
@@ -189,6 +191,7 @@ export function Preloader({ greetings }: PreloaderProps) {
       cancelled = true;
       if (greetingInterval) clearInterval(greetingInterval);
       if (finishTimeout) clearTimeout(finishTimeout);
+      if (readyTimeout) clearTimeout(readyTimeout);
       exitTween?.kill();
     };
   }, [bootContainer, greetings, tier]);

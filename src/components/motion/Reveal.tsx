@@ -6,7 +6,7 @@ import { MOTION_DURATIONS, MOTION_EASES } from '@/lib/motion/eases';
 import { cn } from '@/lib/utils/cn';
 import { useMotion } from './MotionProvider';
 
-type RevealVariant = 'lines' | 'words' | 'scrub-words' | 'fade' | 'mask';
+type RevealVariant = 'scrub-words' | 'fade' | 'mask';
 
 interface RevealProps {
   children: ReactNode;
@@ -139,47 +139,21 @@ export function Reveal({
       gsap.set(target, { opacity: 1, y: 0 });
 
       ctx = gsap.context(() => {
-        if (variant === 'scrub-words') {
-          const split = SplitText.create(target, { type: 'words', aria: 'none' });
-          splitRevert = () => split.revert();
-          gsap.fromTo(
-            split.words,
-            { opacity: 0.62 },
-            {
-              opacity: 1,
-              stagger: 0.04,
-              ease: 'none',
-              scrollTrigger: {
-                trigger: target,
-                start: 'top 82%',
-                end: 'bottom 42%',
-                scrub: 0.5,
-              },
-            },
-          );
-          return;
-        }
-
-        const split = SplitText.create(target, {
-          type: variant === 'words' ? 'words' : 'lines',
-          mask: variant === 'lines' ? 'lines' : undefined,
-          aria: 'none',
-          autoSplit: true,
-        });
+        const split = SplitText.create(target, { type: 'words', aria: 'none' });
         splitRevert = () => split.revert();
-
-        const items = variant === 'words' ? split.words : split.lines;
         gsap.fromTo(
-          items,
-          { yPercent: 108, opacity: variant === 'words' ? 0 : 1 },
+          split.words,
+          { opacity: 0.62 },
           {
-            yPercent: 0,
             opacity: 1,
-            stagger: variant === 'words' ? 0.03 : 0.08,
-            duration: MOTION_DURATIONS.hero,
-            delay,
-            ease: MOTION_EASES.outExpo,
-            scrollTrigger: { trigger: target, start: 'top 86%', once: true },
+            stagger: 0.04,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: target,
+              start: 'top 82%',
+              end: 'bottom 42%',
+              scrub: 0.5,
+            },
           },
         );
       }, target);

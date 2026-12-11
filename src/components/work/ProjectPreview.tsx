@@ -5,6 +5,7 @@ import Image from 'next/image';
 import type { Project } from '@/content/schemas';
 import { loadGsap } from '@/lib/motion/gsap';
 import { MOTION_DURATIONS, MOTION_EASES } from '@/lib/motion/eases';
+import { isFinePointer } from '@/lib/motion/tiers';
 import { useMotion } from '@/components/motion/MotionProvider';
 
 export interface ProjectPreviewState {
@@ -61,8 +62,7 @@ export function ProjectPreview({ projects, active, coverAvailability }: ProjectP
   const currentIndex = activeIdx >= 0 ? activeIdx : lastIndex;
 
   useEffect(() => {
-    if (!isEnabled) return;
-    if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+    if (!isEnabled || !isFinePointer()) return;
     const card = cardRef.current;
     if (!card) return;
 

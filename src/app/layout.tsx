@@ -100,7 +100,17 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
       </head>
       <body className="flex min-h-dvh flex-col bg-[var(--c-light-bg)] text-[var(--c-light-text)] antialiased">
         <div id="boot" aria-hidden="true" inert />
-        <SiteShell footer={<Footer />} paletteProjects={paletteProjects}>
+        <SiteShell
+          footer={<Footer />}
+          paletteProjects={paletteProjects}
+          brandName={siteConfig.name}
+          brandPortrait={{
+            src: siteConfig.portrait.src,
+            width: siteConfig.portrait.width,
+            height: siteConfig.portrait.height,
+          }}
+          greetings={siteConfig.greetings}
+        >
           {children}
         </SiteShell>
         {isVercel ? (

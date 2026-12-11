@@ -7,7 +7,7 @@ export interface TimeBridgeSnapshot {
 /**
  * Returns UTC offset in whole minutes for a given instant in an IANA timezone.
  */
-export function getTimeZoneOffsetMinutes(timeZone: string, date: Date): number {
+function getTimeZoneOffsetMinutes(timeZone: string, date: Date): number {
   const parts = new Intl.DateTimeFormat('en-US', {
     timeZone,
     year: 'numeric',

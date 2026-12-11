@@ -12,7 +12,7 @@ export const DEFAULT_SIGNAL_FIELD_CONFIG: SignalFieldConfig = {
   speed: 1.0,
 };
 
-export const SIGNAL_VERTEX_SHADER = `#version 300 es
+const SIGNAL_VERTEX_SHADER = `#version 300 es
 void main() {
   vec2 pos = vec2(
     (gl_VertexID == 1) ? 3.0 : -1.0,
@@ -22,7 +22,7 @@ void main() {
 }
 `;
 
-export const SIGNAL_FRAGMENT_SHADER = `#version 300 es
+const SIGNAL_FRAGMENT_SHADER = `#version 300 es
 precision highp float;
 
 uniform float uTime;

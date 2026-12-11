@@ -2,17 +2,21 @@
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import dynamic from 'next/dynamic';
-import { siteConfig } from '@/content/site.config';
+import { isFinePointer } from '@/lib/motion/tiers';
 import { MotionProvider } from '@/components/motion/MotionProvider';
 import { SmoothScroll } from '@/components/motion/SmoothScroll';
 import { TransitionProvider } from '@/components/motion/TransitionProvider';
-import { Preloader } from '@/components/motion/Preloader';
 import { Cursor } from '@/components/motion/Cursor';
 import { SkipLink } from '@/components/layout/SkipLink';
-import { Header } from '@/components/layout/Header';
+import { Header, type HeaderBrandPortrait } from '@/components/layout/Header';
 import { FloatingMenuOrb } from '@/components/layout/FloatingMenuOrb';
 import { ErrorBoundary } from '@/components/ui/ErrorBoundary';
 import type { PaletteProjectEntry } from '@/components/cmdk/CommandPalette';
+
+const DynamicPreloader = dynamic(
+  () => import('@/components/motion/Preloader').then((mod) => mod.Preloader),
+  { ssr: false },
+);
 
 const DynamicMenuOverlay = dynamic(
   () => import('@/components/layout/MenuOverlay').then((mod) => mod.MenuOverlay),
@@ -28,6 +32,9 @@ interface SiteShellProps {
   children: ReactNode;
   footer: ReactNode;
   paletteProjects: readonly PaletteProjectEntry[];
+  brandName: string;
+  brandPortrait: HeaderBrandPortrait;
+  greetings: readonly string[];
 }
 
 function isEditableElement(target: EventTarget | null): boolean {
@@ -38,10 +45,18 @@ function isEditableElement(target: EventTarget | null): boolean {
 }
 
 /**
- * Composes global motion providers, curved preloader, adaptive header, floating scroll menu orb,
- * curved side navigation drawer, lazy custom cursor, lazy command palette, and server footer.
+ * Composes global motion providers, lazy boot preloader, adaptive header, floating scroll menu orb,
+ * curved side navigation drawer, project cursor orb, lazy command palette, and server footer.
  */
-export function SiteShell({ children, footer, paletteProjects }: SiteShellProps) {
+export function SiteShell({
+  children,
+  footer,
+  paletteProjects,
+  brandName,
+  brandPortrait,
+  greetings,
+}: SiteShellProps) {
+  const [bootActive, setBootActive] = useState(false);
   const [menuMounted, setMenuMounted] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [paletteMounted, setPaletteMounted] = useState(false);
@@ -50,8 +65,13 @@ export function SiteShell({ children, footer, paletteProjects }: SiteShellProps)
   const paletteTriggerRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
-    if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
-      queueMicrotask(() => setFinePointer(true));
+    const needsBoot = document.documentElement.classList.contains('boot');
+    const hasFinePointer = isFinePointer();
+    if (needsBoot || hasFinePointer) {
+      queueMicrotask(() => {
+        if (needsBoot) setBootActive(true);
+        if (hasFinePointer) setFinePointer(true);
+      });
     }
   }, []);
 
@@ -119,9 +139,11 @@ export function SiteShell({ children, footer, paletteProjects }: SiteShellProps)
     <MotionProvider>
       <SmoothScroll>
         <TransitionProvider>
-          <Preloader greetings={siteConfig.greetings} />
+          {bootActive ? <DynamicPreloader greetings={greetings} /> : null}
           <SkipLink />
           <Header
+            brandName={brandName}
+            brandPortrait={brandPortrait}
             onOpenMenu={handleOpenMenu}
             onOpenPalette={handleOpenPalette}
             menuOpen={menuOpen}

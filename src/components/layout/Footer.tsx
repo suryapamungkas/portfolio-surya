@@ -10,7 +10,7 @@ import { Icon } from '@/components/ui/Icon';
 /**
  * Architectural Deep Obsidian footer anchored by a scroll-flattening curved dome transition
  * from Light Gallery routes, overlapping magnetic "Get in touch" orb, copy-email pill,
- * live Surabaya Time Bridge, accessibility toggle, and socials bar.
+ * live Surabaya Time Bridge, and socials bar.
  */
 export function Footer() {
   const { year, updated } = getBuildMeta();

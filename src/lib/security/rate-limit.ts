@@ -11,7 +11,7 @@ const store = new Map<string, Bucket>();
 /**
  * Hashes a client IP address with a per-process salt so raw IP addresses are never stored.
  */
-export function hashClientIp(ip: string): string {
+function hashClientIp(ip: string): string {
   return crypto.createHash('sha256').update(`${PROCESS_SALT}:${ip}`).digest('hex');
 }
 
@@ -31,7 +31,7 @@ export function extractClientIp(headers: Headers): string {
 
 /**
  * Enforces an in-memory sliding window limit per hashed IP (bounded map size).
- * Distributed KV rate limiting (Upstash) is logged as BLOCKED(owner) for production multi-region parity.
+ * Configure Upstash Redis env vars for distributed multi-region rate limiting in production.
  */
 export function checkRateLimit(
   keyPrefix: string,

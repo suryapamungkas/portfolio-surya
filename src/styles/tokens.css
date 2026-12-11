@@ -42,28 +42,13 @@
   --font-sans: var(--font-geist-sans), system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 
-  --fs-display: clamp(3.5rem, 1.4rem + 9.2vw, 11.5rem);
   --fs-h1: clamp(2.6rem, 1.4rem + 5vw, 6.2rem);
   --fs-h2: clamp(2rem, 1.25rem + 3vw, 4.1rem);
   --fs-h3: clamp(1.5rem, 1.15rem + 1.2vw, 2.25rem);
   --fs-body: clamp(1rem, 0.95rem + 0.2vw, 1.125rem);
-  --fs-small: 0.875rem;
-  --fs-mono: 0.8125rem;
-  --lh-tight: 0.94;
-  --lh-snug: 1.15;
   --lh-body: 1.62;
 
   /* Space */
-  --s-1: 0.25rem;
-  --s-2: 0.5rem;
-  --s-3: 0.75rem;
-  --s-4: 1rem;
-  --s-6: 1.5rem;
-  --s-8: 2rem;
-  --s-12: 3rem;
-  --s-16: 4rem;
-  --s-24: 6rem;
-  --s-32: 8rem;
   --section-y: clamp(5.5rem, 3.8rem + 8.5vw, 10.5rem);
   --gutter: clamp(1.25rem, 3.2vw, 4.5rem);
   --container: 1520px;
@@ -71,12 +56,9 @@
   /* Radius */
   --r-sm: 8px;
   --r-md: 16px;
-  --r-pill: 999px;
 
   /* Z-index scale */
-  --z-base: 0;
   --z-thread: 1;
-  --z-content: 10;
   --z-header: 50;
   --z-menu: 60;
   --z-cursor: 70;
@@ -87,12 +69,7 @@
   /* Motion */
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-in-out-quart: cubic-bezier(0.76, 0, 0.24, 1);
-  --ease-out-quad: cubic-bezier(0.25, 0.46, 0.45, 0.94);
-  --dur-micro: 150ms;
-  --dur-fast: 240ms;
   --dur-base: 480ms;
-  --dur-slow: 720ms;
-  --dur-page: 1000ms;
 }
 
 /* Scoped dark-surface theme overrides for Hero, Footer, Contact, Drawer, Lab Bento */

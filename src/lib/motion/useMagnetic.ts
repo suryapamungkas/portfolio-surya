@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, type RefObject } from 'react';
 import { loadGsap } from '@/lib/motion/gsap';
+import { isFinePointer } from '@/lib/motion/tiers';
 import { useMotion } from '@/components/motion/MotionProvider';
 
 export interface UseMagneticOptions {
@@ -57,8 +58,7 @@ export function useMagnetic<
   const innerRef = useRef<TInner>(null);
 
   useEffect(() => {
-    if (tier === 'C' || reduced || disabled) return;
-    if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+    if (tier === 'C' || reduced || disabled || !isFinePointer()) return;
 
     const hit = hitRef.current;
     const outer = outerRef.current;

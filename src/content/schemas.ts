@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-export const MediaSchema = z.object({
+const MediaSchema = z.object({
   src: z.string().min(1),
   alt: z.string().min(1),
   width: z.number().int().positive(),
@@ -8,7 +8,7 @@ export const MediaSchema = z.object({
   blurDataURL: z.string().min(1).optional(),
 });
 
-export const ProjectServiceSchema = z.enum([
+const ProjectServiceSchema = z.enum([
   'Design',
   'Frontend',
   'Backend',
@@ -17,7 +17,7 @@ export const ProjectServiceSchema = z.enum([
   'Research',
 ]);
 
-export const ProjectTypeSchema = z.enum(['product', 'client', 'research', 'experiment']);
+const ProjectTypeSchema = z.enum(['product', 'client', 'research', 'experiment']);
 
 export const ProjectSchema = z.object({
   slug: z.string().min(1),
