@@ -1,6 +1,7 @@
 'use client';
 
 import type { ReactNode } from 'react';
+import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import { cn } from '@/lib/utils/cn';
 import { siteConfig } from '@/content/site.config';
@@ -68,7 +69,7 @@ export function Header({ onOpenMenu, onOpenPalette, menuOpen = false }: HeaderPr
       )}
     >
       <div className="mx-auto flex max-w-[var(--container)] flex-wrap items-center justify-between gap-4 px-[var(--gutter)] py-6 sm:py-7">
-        {/* Left signature mark: rotating © + rolling brand label */}
+        {/* Left signature mark: portrait avatar + rolling brand label */}
         <MagneticNavItem>
           <TransitionLink
             href="/"
@@ -81,9 +82,16 @@ export function Header({ onOpenMenu, onOpenPalette, menuOpen = false }: HeaderPr
           >
             <span
               aria-hidden="true"
-              className="inline-flex h-6 w-6 items-center justify-center rounded-full border border-current/25 font-mono text-[0.75rem] transition-transform duration-500 ease-[var(--ease-out-expo)] group-hover:rotate-[360deg]"
+              className="relative inline-flex h-7 w-7 shrink-0 overflow-hidden rounded-full border border-current/25 bg-[var(--c-dark-surface-1)]"
             >
-              ©
+              <Image
+                src={siteConfig.portrait.src}
+                alt=""
+                width={siteConfig.portrait.width}
+                height={siteConfig.portrait.height}
+                sizes="28px"
+                className="h-full w-full object-cover object-top transition-transform duration-500 ease-[var(--ease-out-expo)] group-hover:scale-110"
+              />
             </span>
             <span className="text-roll-wrap leading-snug">
               <span className="text-roll-track">
