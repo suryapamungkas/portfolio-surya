@@ -5,13 +5,13 @@ import { loadGsap } from '@/lib/motion/gsap';
 import { MOTION_DURATIONS, MOTION_EASES } from '@/lib/motion/eases';
 import { useMotion } from './MotionProvider';
 
-type CursorMode = 'hidden' | 'default' | 'link' | 'project';
+type CursorMode = 'hidden' | 'project';
 
 function resolveCursorMode(target: EventTarget | null): CursorMode {
   if (typeof document !== 'undefined' && document.querySelector('dialog[open]')) {
     return 'hidden';
   }
-  if (!(target instanceof Element)) return 'default';
+  if (!(target instanceof Element)) return 'hidden';
 
   if (
     target.closest(
@@ -23,22 +23,18 @@ function resolveCursorMode(target: EventTarget | null): CursorMode {
   if (target.closest('[data-cursor="project"]')) {
     return 'project';
   }
-  if (target.closest('a, button, summary, [role="button"], [data-cursor="link"]')) {
-    return 'link';
-  }
-  return 'default';
+  return 'hidden';
 }
 
 /**
- * Progressive-enhancement custom cursor follower (A18, §7.7).
- * Pairs tightly (0.18s) with the slower-lerp (0.42s) floating filmstrip ProjectPreview
- * to produce the signature circular chartreuse "View" orb floating over project rows.
- * Active on desktop fine pointers in Tier A and Tier B (!reduced); NEVER hides the native cursor.
+ * Progressive-enhancement project cursor orb (A18, §7.7).
+ * Stays completely hidden during normal browsing and appears strictly over project rows/cards
+ * as a circular chartreuse "View" orb pairing tightly (0.18s) with the floating filmstrip
+ * ProjectPreview (0.42s). Active on fine pointers in Tier A & B (!reduced); NEVER hides the OS cursor.
  */
 export function Cursor() {
   const { tier, reduced } = useMotion();
   const rootRef = useRef<HTMLDivElement>(null);
-  const ringRef = useRef<HTMLSpanElement>(null);
   const badgeRef = useRef<HTMLSpanElement>(null);
 
   const isEnabled = tier !== 'C' && !reduced;
@@ -48,16 +44,15 @@ export function Cursor() {
     if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
 
     const root = rootRef.current;
-    const ring = ringRef.current;
     const badge = badgeRef.current;
-    if (!root || !ring || !badge) return;
+    if (!root || !badge) return;
 
     let cancelled = false;
     let ready = false;
     let lastPointer: { x: number; y: number; target: EventTarget | null } | null = null;
     let cleanupGsap: (() => void) | null = null;
 
-    // Capture any pointer movement that happens before lazy GSAP finishes loading.
+    // Capture pointer movement that occurs while lazy GSAP is still loading.
     const onEarlyPointerMove = (e: PointerEvent) => {
       if (ready) return;
       if (e.pointerType && e.pointerType !== 'mouse' && e.pointerType !== 'pen') return;
@@ -67,26 +62,33 @@ export function Cursor() {
     window.addEventListener('pointermove', onEarlyPointerMove, { passive: true });
 
     void loadGsap().then((gsap) => {
-      if (cancelled || !rootRef.current || !ringRef.current || !badgeRef.current) return;
+      if (cancelled || !rootRef.current || !badgeRef.current) return;
       ready = true;
       window.removeEventListener('pointermove', onEarlyPointerMove);
 
       gsap.set(root, { xPercent: -50, yPercent: -50, autoAlpha: 0 });
       gsap.set(badge, { scale: 0.35, autoAlpha: 0 });
 
-      const xTo = gsap.quickTo(root, 'x', { duration: 0.18, ease: 'power3.out' });
-      const yTo = gsap.quickTo(root, 'y', { duration: 0.18, ease: 'power3.out' });
+      let xTo = gsap.quickTo(root, 'x', { duration: 0.18, ease: 'power3.out' });
+      let yTo = gsap.quickTo(root, 'y', { duration: 0.18, ease: 'power3.out' });
 
       let currentMode: CursorMode = 'hidden';
-      let hasEntered = false;
       root.dataset.cursorMode = currentMode;
 
-      const applyMode = (next: CursorMode) => {
+      const applyMode = (next: CursorMode, clientX?: number, clientY?: number) => {
         if (next === currentMode) return;
+        const wasHidden = currentMode === 'hidden';
         currentMode = next;
         root.dataset.cursorMode = next;
 
         if (next === 'hidden') {
+          gsap.to(badge, {
+            scale: 0.35,
+            autoAlpha: 0,
+            duration: MOTION_DURATIONS.micro,
+            ease: MOTION_EASES.outQuad,
+            overwrite: 'auto',
+          });
           gsap.to(root, {
             autoAlpha: 0,
             duration: MOTION_DURATIONS.micro,
@@ -96,67 +98,48 @@ export function Cursor() {
           return;
         }
 
+        // Snap directly to cursor coordinates when entering project hover so the orb never flies in.
+        if (wasHidden && typeof clientX === 'number' && typeof clientY === 'number') {
+          gsap.set(root, { x: clientX, y: clientY });
+          xTo = gsap.quickTo(root, 'x', { duration: 0.18, ease: 'power3.out' });
+          yTo = gsap.quickTo(root, 'y', { duration: 0.18, ease: 'power3.out' });
+        }
+
         gsap.to(root, {
           autoAlpha: 1,
           duration: MOTION_DURATIONS.micro,
           ease: MOTION_EASES.outQuad,
           overwrite: 'auto',
         });
-
-        if (next === 'project') {
-          gsap.to(ring, {
-            scale: 0.35,
-            autoAlpha: 0,
-            duration: MOTION_DURATIONS.fast,
-            ease: MOTION_EASES.outExpo,
-            overwrite: 'auto',
-          });
-          gsap.to(badge, {
-            scale: 1,
-            autoAlpha: 1,
-            duration: MOTION_DURATIONS.fast,
-            ease: MOTION_EASES.outExpo,
-            overwrite: 'auto',
-          });
-        } else {
-          gsap.to(badge, {
-            scale: 0.35,
-            autoAlpha: 0,
-            duration: MOTION_DURATIONS.micro,
-            ease: MOTION_EASES.outQuad,
-            overwrite: 'auto',
-          });
-          gsap.to(ring, {
-            scale: next === 'link' ? 1.85 : 1,
-            autoAlpha: 1,
-            duration: MOTION_DURATIONS.fast,
-            ease: MOTION_EASES.outExpo,
-            overwrite: 'auto',
-          });
-        }
+        gsap.to(badge, {
+          scale: 1,
+          autoAlpha: 1,
+          duration: MOTION_DURATIONS.fast,
+          ease: MOTION_EASES.outExpo,
+          overwrite: 'auto',
+        });
       };
 
       const onPointerMove = (e: PointerEvent) => {
         if (e.pointerType && e.pointerType !== 'mouse' && e.pointerType !== 'pen') return;
-        if (!hasEntered) {
-          hasEntered = true;
-          gsap.set(root, { x: e.clientX, y: e.clientY });
-        } else {
+        const nextMode = resolveCursorMode(e.target);
+        if (nextMode !== currentMode) {
+          applyMode(nextMode, e.clientX, e.clientY);
+        } else if (nextMode === 'project') {
           xTo(e.clientX);
           yTo(e.clientY);
         }
-        applyMode(resolveCursorMode(e.target));
       };
 
       const onPointerLeaveWindow = () => {
         applyMode('hidden');
       };
 
-      // Replay the latest pointer snapshot if the user moved before GSAP finished resolving.
       if (lastPointer) {
-        hasEntered = true;
-        gsap.set(root, { x: lastPointer.x, y: lastPointer.y });
-        applyMode(resolveCursorMode(lastPointer.target));
+        const nextMode = resolveCursorMode(lastPointer.target);
+        if (nextMode === 'project') {
+          applyMode('project', lastPointer.x, lastPointer.y);
+        }
       }
 
       window.addEventListener('pointermove', onPointerMove, { passive: true });
@@ -165,7 +148,7 @@ export function Cursor() {
       cleanupGsap = () => {
         window.removeEventListener('pointermove', onPointerMove);
         document.removeEventListener('mouseleave', onPointerLeaveWindow);
-        gsap.killTweensOf([root, ring, badge]);
+        gsap.killTweensOf([root, badge]);
         delete root.dataset.cursorMode;
       };
     });
@@ -188,10 +171,6 @@ export function Cursor() {
       data-custom-cursor=""
       className="pointer-events-none fixed top-0 left-0 z-[var(--z-cursor)] hidden h-[78px] w-[78px] items-center justify-center opacity-0 md:flex"
     >
-      <span
-        ref={ringRef}
-        className="block h-2.5 w-2.5 rounded-full border border-[#141517]/50 bg-accent/80 shadow-[0_0_0_1px_rgba(245,244,240,0.65)]"
-      />
       <span
         ref={badgeRef}
         className="absolute inset-0 flex items-center justify-center rounded-full bg-accent font-sans text-xs font-medium tracking-[0.01em] text-accent-ink opacity-0 shadow-[0_14px_34px_rgb(0_0_0/0.28)]"
